@@ -59,6 +59,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .bars{display:flex;align-items:flex-end;gap:3px;height:76px;margin-top:auto}
 .bars i{flex:1;background:var(--track);border-radius:4px 4px 0 0;color:#fff;font:800 13px/1 Figtree;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;min-height:18px}
 .opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:16px;margin-top:14px;cursor:pointer}
+#kind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 34px}#th{margin-bottom:12px}@media(max-width:620px){#kind{grid-template-columns:minmax(0,1fr)}}
 #upd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:14px 18px;margin-top:16px}#ver{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:38px}
 #mat{margin:0 0 38px}#matl{list-style:none;margin:10px 0 0;padding:0;columns:2 300px;column-gap:32px}#matl li{break-inside:avoid;padding:6px 0;border-top:2px solid var(--deep)}
 #anh{margin-top:38px}#anis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
@@ -68,6 +69,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 #past{margin-top:36px}#past ol{list-style:none;margin:10px 0 0;padding:0}
 #past li{padding:9px 0;border-top:2px solid var(--deep);display:flex;flex-wrap:wrap;gap:4px 18px}
 #go{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:12px max(16px,3vw) max(12px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:5}
+#go .v{display:block}.v{font-size:13px;line-height:1.3;font-weight:700}
 #go button{background:var(--bg);font-size:18px;min-height:52px;flex:none}
 @media(max-width:760px){
  .gr{grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:6px 8px}.gr svg{width:44px;height:44px}
@@ -84,27 +86,35 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
     <claude-share></claude-share></div>
     <div id="hero"></div>
   </header>
+  <h2>Modus</h2>
+  <div id="kind">
+   <label class="mo"><b><input type="radio" name="kind" id="ki-free" value="free">Freie Olympiade</b><span>Anzahl der Spiele, Punkte und Joker legst du selbst fest.</span></label>
+   <label class="mo"><b><input type="radio" name="kind" id="ki-show" value="show">Große Show</b><span>15 Spiele, das erste zählt 1 Punkt, das letzte 15. Wer 61 Punkte hat, gewinnt sofort. Alle im Team kommen gleich oft dran.</span></label>
+  </div>
+  <h2 id="th">Teams</h2>
   <section id="teams" aria-label="Teams"></section>
   <div class="bar"><button id="mix" type="button">Spieler neu auf die Teams verteilen</button><span id="sample">Die Namen sind Beispiele, einfach überschreiben.</span></div>
 
-  <div class="gh"><div><h2>Spiele</h2><p id="gcount"></p></div><button id="ideas" class="main" type="button">Spiele zufällig vorschlagen</button></div>
+  <div class="gh"><div><h2>Spiele</h2><p id="gcount"></p></div><div class="bar" style="margin:0"><button id="ideas" class="main" type="button">Spiele zufällig vorschlagen</button><button id="stock" type="button">Spielevorrat</button></div></div>
   <section id="games" aria-label="Spiele"></section>
-  <div class="bar"><button id="addg" type="button">Spiel hinzufügen</button><p id="fair"></p><button id="even" type="button">Einsätze ausgleichen</button></div>
+  <div class="bar"><button id="addg" type="button">Spiel hinzufügen</button><button id="fit" type="button" class="main">Auf 15 Spiele bringen</button><p id="fair"></p><button id="even" type="button">Einsätze ausgleichen</button></div>
   <section id="mat" hidden><h2>Material für heute</h2><ul id="matl"></ul></section>
 
   <h2>Punkte</h2>
+  <p id="showp">Spiel 1 zählt 1 Punkt, Spiel 15 zählt 15. Zusammen sind das 120 Punkte. Bei 60 zu 60 entscheidet ein Stechen.</p>
   <div id="modes"></div>
   <label class="opt"><input type="checkbox" id="joker"><span><b>Aufhol-Joker.</b> Jedes Team darf ihn einmal vor der Auslosung setzen, aber nur, wenn es hinten liegt. Dann zählt das Spiel doppelt, egal wer gewinnt. Im letzten Spiel ist er gesperrt.</span></label>
+  <label class="opt" id="earlyl"><input type="checkbox" id="early"><span><b>Vorzeitiger Sieg.</b> Die Olympiade endet, sobald ein Team nicht mehr einzuholen ist.</span></label>
   <h2 id="anh">Auslosung</h2>
   <p>Aus den angehakten Animationen kommt jedes Mal eine andere.</p>
   <div id="anis"></div>
   <section id="past" hidden><h2>Bisherige Olympiaden</h2><ol id="pastl"></ol></section>
   <footer id="ver"><span id="vt"></span><button id="vc" type="button">Nach neuer Version suchen</button></footer>
-  <div id="go"><span id="gotxt"></span><button id="start" type="button">Olympiade starten</button></div>
+  <div id="go"><span><span id="gotxt"></span><small class="v"></small></span><button id="start" type="button">Olympiade starten</button></div>
 </main>
 
 <style>
-#stage{height:100%;min-height:360px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+#stage{height:100%;min-height:360px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden}
 #board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);color:#fff}
 .sc{background:var(--t);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(4px,1.2vh,14px) clamp(10px,2.5vw,40px)}
 .sc.B{flex-direction:row-reverse;text-align:right}
@@ -147,7 +157,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .dark{position:absolute;inset:0;background:#24104ae8}.disco .gc,.disco #say,.disco .row{position:relative;z-index:2}
 .spot{aspect-ratio:1/1.25;border-radius:50%;background:radial-gradient(closest-side,#fff6b8,#ffe26aee 60%,#ffe26a00)}
 .hole{aspect-ratio:1/.3;border-radius:50%;background:#1c0d04;box-shadow:inset 0 6px 0 #000}
-.row,.side,.f{position:relative}
+.row,.side,.f{position:relative}.f small{font-size:.8em;opacity:.85;white-space:nowrap}
 .jump{animation:jump .7s ease-in-out infinite alternate}
 .f:nth-child(2n).jump{animation-delay:-.35s}
 @keyframes jump{to{transform:translateY(-9%) rotate(3deg)}}
@@ -156,7 +166,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 #ctl button{font-size:clamp(15px,1.5vw,22px)}
 #ctl button.main{font-size:clamp(17px,2vw,30px);padding:10px clamp(16px,3vw,44px)}
 #ctl .win{background:var(--t);color:#fff}
-#tl{display:flex;gap:3px;padding:0 6px max(6px,env(safe-area-inset-bottom));background:var(--bg)}
+#stage>.v{text-align:center;padding:0 6px max(3px,env(safe-area-inset-bottom))}#tl{display:flex;gap:3px;padding:0 6px 3px;background:var(--bg)}
 #tl span{flex:1;text-align:center;background:#fff;border-radius:6px;padding:4px 1px;font-weight:800;font-size:clamp(13px,1.5vw,22px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tl span[class]{background:var(--t);color:#fff}#tl span.now{background:var(--ink);color:var(--bg)}
 #tl small{display:none;font-size:13px;overflow:hidden;text-overflow:ellipsis}
@@ -175,28 +185,37 @@ dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{dis
   <div id="arena"><svg id="bg" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 500"></svg><div id="lay" aria-live="polite"></div></div>
   <div id="ctl"></div>
   <div id="tl"></div>
+  <small class="v"></small>
 </main>
 <style>
-#idlg{width:min(760px,94vw);max-width:none;height:min(860px,92dvh);padding:0;overflow:hidden}
-#idlg[open]{display:flex;flex-direction:column}
-#idlg>*{padding:14px clamp(14px,3vw,24px)}
-#idlg header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--bg)}
-#idlg h2{flex:1 1 100%;font-size:28px;display:flex;justify-content:space-between;align-items:center}
-#idlg h2 button{width:44px;padding:0}
-#idlg .st button{border-color:var(--ink)}
-#il{flex:1;overflow-y:auto;display:block;padding-block:0!important}
+.xl{width:min(760px,94vw);max-width:none;height:min(860px,92dvh);padding:0;overflow:hidden}
+.xl[open]{display:flex;flex-direction:column}
+.xl>*{padding:14px clamp(14px,3vw,24px)}
+.xl header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--bg)}
+.xl h2{flex:1 1 100%;font-size:28px;display:flex;justify-content:space-between;align-items:center}
+.xl h2 button{width:44px;padding:0}
+.xl .st button{border-color:var(--ink)}
+#il,#pool{flex:1;overflow-y:auto;display:block;padding-block:0!important}
 .id{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px!important;align-items:center;padding:12px 0;border-bottom:1px solid #eee2c0}
 .id svg{width:52px;display:block}.id b{font-size:18px}.id p{margin:0;line-height:1.4}.id small{font-size:14px;color:#6b4a33}
-#idlg footer{display:flex;flex-wrap:wrap;gap:10px;background:var(--ink)}
-#idlg footer button{flex:1 1 200px}#idlg footer .main{background:var(--bg);color:var(--ink)}
+.xl footer{display:flex;flex-wrap:wrap;gap:10px;background:var(--ink)}
+.xl footer button{flex:1 1 200px}.xl footer .main{background:var(--bg);color:var(--ink)}
 @media(max-width:520px){.id{grid-template-columns:44px minmax(0,1fr)}.id svg{width:44px}.id button{grid-column:2;justify-self:start}}
+#pool .id{grid-template-columns:32px 44px minmax(0,1fr) auto}#pool .id svg{width:44px}#pool .bt{display:flex;gap:6px}#pool .off>:not(input){opacity:.45}
+#pf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 12px;border-bottom:3px solid var(--bg);overflow-y:auto;flex:0 1 auto}#pf label{grid-column:span 2;font-weight:700;font-size:14px}#pf .w{grid-column:1/-1}
+#pf select{display:block;width:100%;height:44px;font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:0 2px 0 6px}#pf input,#pf select{margin-top:7px}#pf .bt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}#pf p{grid-column:1/-1;margin:0;font-weight:700;color:#a3123f}
+#ps{flex:1 1 200px;width:auto}
+@media(max-width:520px){#pool .id{grid-template-columns:32px 40px minmax(0,1fr)}#pool .id svg{width:40px}#pool .bt{grid-column:3}}
 </style>
-<dialog id="idlg" aria-labelledby="ih"><header><h2 id="ih">Zufällige Spiele<button type="button" data-i="close" aria-label="Schließen">✕</button></h2><div class="st"><button type="button" data-i="less" aria-label="weniger Spiele">−</button><span id="in"></span><button type="button" data-i="more" aria-label="mehr Spiele">+</button></div><button type="button" data-i="all">Alle neu auslosen</button></header><div id="il"></div><footer><button type="button" class="main" data-i="only">Nur diese spielen</button><button type="button" data-i="add">Zu meinen Spielen dazu</button></footer></dialog>
+<dialog id="idlg" class="xl" aria-labelledby="ih"><header><h2 id="ih">Zufällige Spiele<button type="button" data-i="close" aria-label="Schließen">✕</button></h2><div class="st"><button type="button" data-i="less" aria-label="weniger Spiele">−</button><span id="in"></span><button type="button" data-i="more" aria-label="mehr Spiele">+</button></div><button type="button" data-i="all">Alle neu auslosen</button><button type="button" data-i="pool">Spielevorrat</button></header><div id="il"></div><footer><button type="button" class="main" data-i="only">Nur diese spielen</button><button type="button" data-i="add">Zu meinen Spielen dazu</button></footer></dialog>
+<dialog id="pdlg" class="xl" aria-labelledby="ph"><header><h2 id="ph">Spielevorrat<button type="button" data-p="close" aria-label="Schließen">✕</button></h2><span id="pc" style="flex:1 1 100%"></span><button type="button" class="main" data-p="new">Eigenes Spiel hinzufügen</button><button type="button" data-p="take">Aus meiner Liste übernehmen</button><input type="text" id="ps" placeholder="Suchen" aria-label="Im Vorrat suchen"></header>
+<form id="pf" hidden><label class="w">Name des Spiels<input type="text" id="pn" maxlength="24" autocomplete="off"></label><label class="w">So wird gewertet<input type="text" id="pr" maxlength="170" placeholder="Zum Beispiel: Best of 3" autocomplete="off"></label><label class="w">Material<input type="text" id="pm" maxlength="90" placeholder="Leer lassen, wenn ihr nichts braucht" autocomplete="off"></label>
+<label>Art<select id="pk"></select></label><label>Pro Team<select id="pa"></select></label><label>Höchstens<select id="pz"></select></label><p id="pe" role="alert" hidden></p><div class="bt"><button class="main" type="submit">Speichern</button><button type="button" data-p="cancel">Abbrechen</button></div></form><div id="pool"></div></dialog>
 <dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><div><button class="main" id="dy" type="button"></button><button id="dn" type="button">Abbrechen</button></div></dialog>
 
 <script>
 {
-const VERSION='1.3.0'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
+const VERSION='1.5.0'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.floor(Math.random()*n),uid=()=>Math.random().toString(36).slice(2,9);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -287,6 +306,7 @@ Domino-Reihe|2|3|g|5 Minuten aufbauen, dann anstoßen. Es zählen die Steine, di
 Mikado|1|2|g|Eine Partie. Die höchste Punktzahl gewinnt.|Mikadostäbe oder Schaschlikspieße
 Tischtennis-Ballon|1|2|g|Tischtennisball auf dem Schläger durch die Wohnung balancieren. Die schnellere Zeit gewinnt.|2 Schläger, 2 Bälle, Stoppuhr
 Zeitungstanz|2|4|g|Das Team steht auf einer Zeitung, die nach jedem Lied halbiert wird. Wer den Boden berührt, verliert.|2 Zeitungen, Musik`.split('\n').map(l=>{const[name,n,max,k,rule,m]=l.split('|');return{name,n:+n,max:+max,k,rule,m}});
+const stockAll=()=>[...(S.own||[]),...IDEAS],stock=()=>stockAll().filter(g=>!(S.ban||[]).includes(g.name)&&(!S.show||g.n===1||g.own));
 const KIND={g:'Geschick',w:'Werfen',k:'Kopf',s:'Schätzen',t:'Tempo'};
 const KICON={g:'<rect x="30" y="66" width="40" height="18" rx="3" fill="#1450b8"/><rect x="34" y="47" width="36" height="18" rx="3" fill="#c2185b"/><rect x="28" y="28" width="38" height="18" rx="3" fill="#f5b400"/><rect x="38" y="9" width="30" height="18" rx="3" fill="#d9562c"/><path d="M10 88H90" stroke="#2b1608" stroke-width="6" stroke-linecap="round"/>',
 w:'<circle cx="46" cy="54" r="36" fill="#c2185b"/><circle cx="46" cy="54" r="25" fill="#fff"/><circle cx="46" cy="54" r="13" fill="#c2185b"/><path d="M46 54 82 18" stroke="#2b1608" stroke-width="5" stroke-linecap="round"/><path d="M76 24 78 8 88 2 88 12 98 12 92 22Z" fill="#1450b8"/>',
@@ -315,17 +335,18 @@ const pname=(t,id)=>S.teams[t].players.find(p=>p.id===id)?.name||'?';
 const per=g=>Math.min(g.n,...S.teams.map(t=>t.players.length));
 
 /* ---------- Speichern und Abgleich zwischen Geräten ---------- */
-const KEY='spiele-olympiade';let doc=null,live=false,busy=false,again=false,tm;
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const KEY='spiele-olympiade';let doc=null,live=false,stored=false,local=true,busy=false,again=false,tm;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));local=true}catch{local=false}};
 async function push(){if(!doc||!live)return;if(busy){again=true;return}busy=true;
  try{await doc.set(JSON.parse(JSON.stringify(S)))}catch{}busy=false;if(again){again=false;push()}}
 function save(){S.rev++;keep();clearTimeout(tm);tm=setTimeout(push,S.phase==='setup'?500:0)}
 async function link(){try{const db=await window.claude?.use?.('db');if(!db)return;doc=db.doc('olympiade/aktuell');
  doc.onSnapshot(s=>{if(s.metadata?.fromCache)return;const first=!live;live=true;
   const d=s.exists?s.data():null;
-  if(d&&d.v===1&&d.rev>S.rev){const old=S;S=JSON.parse(JSON.stringify(d));keep();
-   if(S.phase==='setup'&&old.phase==='setup'&&/^text$/.test(document.activeElement?.type))return;show(old,first)}
-  else if(first&&S.rev>(d?.rev||0))push()},()=>{})}catch{}}
+  // Hatte dieses Gerät noch nichts gespeichert, gilt immer der gesicherte Stand und nie die Beispielnamen.
+  if(d&&d.v===1&&(d.rev>S.rev||first&&!stored)){const old=S;S=JSON.parse(JSON.stringify(d));keep();
+   if(!(first&&!stored)&&S.phase==='setup'&&old.phase==='setup'&&/^text$/.test(document.activeElement?.type))return;show(old,first)}
+  else if(first&&S.rev>(d?.rev||0))push();if(first)note()},()=>{})}catch{}}
 
 /* ---------- Ton ---------- */
 let ac,mute=false;try{mute=localStorage.getItem(KEY+'-ton')==='aus'}catch{}
@@ -343,8 +364,8 @@ const HEN=svg(`<path d="M22 58Q2 50 6 24Q18 30 24 42Q22 26 32 20Q36 36 42 46Z" f
 const MM=svg(`<path d="M8 24Q8 8 50 8Q92 8 92 24V62Q92 78 50 78Q8 78 8 62Z" fill="#fff"/><path d="M70 10Q92 12 92 24V62Q92 74 70 77Z" fill="#f3d9e2"/><ellipse cx="50" cy="22" rx="38" ry="11" fill="#fff" stroke="#f3d9e2" stroke-width="3"/><circle cx="36" cy="48" r="5" fill="#2b1608"/><circle cx="60" cy="48" r="5" fill="#2b1608"/><path d="M38 58Q48 70 58 58" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>`,'0 4 100 78');
 const FACE=['<path d="M40 62Q50 74 62 62" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>','<ellipse cx="51" cy="66" rx="7" ry="8" fill="#7a1c22"/>','<path d="M38 60H64Q62 76 51 76Q40 76 38 60Z" fill="#7a1c22"/><path d="M41 61H61V65H41Z" fill="#fff"/>','<path d="M40 68Q46 60 52 67T64 64" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>'];
 const SKIN=['#ffe3c2','#e9b98a','#c98d5e','#fff0d9'];
-const fig=(t,id,w,c='')=>{const p=S.teams[t].players,i=Math.max(0,p.findIndex(x=>x.id===id)),k=i+t*2;
- return `<div class="f ${c}" data-id="${id}" style="--w:${w};--t:var(--${'ab'[t]})">${svg(`<g stroke="#2b1608" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 100v16h-8M62 100v16h8M14 72Q2 66 4 52M86 72Q98 66 96 52"/></g><path d="M50 6C74 6 90 42 90 68C90 92 72 106 50 106S10 92 10 68C10 42 26 6 50 6Z" fill="${SKIN[k%4]}"/><path d="M72 18C84 34 90 52 90 68C90 92 72 106 50 106C42 106 34 104 28 101C66 98 82 66 72 18Z" fill="#00000016"/><path d="M20 38Q50 26 80 38L84 48Q50 36 16 48Z" fill="var(--t)"/><circle cx="39" cy="53" r="7" fill="#fff"/><circle cx="63" cy="53" r="7" fill="#fff"/><circle cx="${k%2?41:37}" cy="54" r="3.4" fill="#2b1608"/><circle cx="${k%2?65:61}" cy="54" r="3.4" fill="#2b1608"/>${FACE[k%4]}`,'0 0 100 120')}<b>${esc(pname(t,id))}</b></div>`};
+const fig=(t,id,w,c='',x='')=>{const p=S.teams[t].players,i=Math.max(0,p.findIndex(x=>x.id===id)),k=i+t*2;
+ return `<div class="f ${c}" data-id="${id}" style="--w:${w};--t:var(--${'ab'[t]})">${svg(`<g stroke="#2b1608" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 100v16h-8M62 100v16h8M14 72Q2 66 4 52M86 72Q98 66 96 52"/></g><path d="M50 6C74 6 90 42 90 68C90 92 72 106 50 106S10 92 10 68C10 42 26 6 50 6Z" fill="${SKIN[k%4]}"/><path d="M72 18C84 34 90 52 90 68C90 92 72 106 50 106C42 106 34 104 28 101C66 98 82 66 72 18Z" fill="#00000016"/><path d="M20 38Q50 26 80 38L84 48Q50 36 16 48Z" fill="var(--t)"/><circle cx="39" cy="53" r="7" fill="#fff"/><circle cx="63" cy="53" r="7" fill="#fff"/><circle cx="${k%2?41:37}" cy="54" r="3.4" fill="#2b1608"/><circle cx="${k%2?65:61}" cy="54" r="3.4" fill="#2b1608"/>${FACE[k%4]}`,'0 0 100 120')}<b>${esc(pname(t,id))}${x}</b></div>`};
 const cd=(x,y,r,c,s='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-26" width="34" height="52" rx="5" fill="#fff" stroke="#2b1608" stroke-width="3"/>${c?`<rect x="-12" y="-21" width="24" height="42" rx="3" fill="${c}"/>`:''}${s}</g>`;
 const heart='<path d="M0 13C-18 0-10-13 0-5C10-13 18 0 0 13Z" fill="#c2185b"/>',spade='<path d="M0-13C18 0 9 11 2 6L5 13H-5L-2 6C-9 11-18 0 0-13Z" fill="#2b1608"/>';
 const ICON=[[/mario|\bkart\b/i,'<path d="M12 60 24 46H46L54 36H64L68 50 90 56V68H12Z" fill="#c2185b"/><circle cx="48" cy="26" r="13" fill="#1450b8"/><path d="M48 21H62V31H50Z" fill="#cfe4ff"/><path d="M66 48 60 38" stroke="#2b1608" stroke-width="4"/><path d="M8 44H26V50H8Z" fill="#2b1608"/><g fill="#2b1608"><circle cx="26" cy="70" r="14"/><circle cx="76" cy="70" r="14"/></g><g fill="#fff"><circle cx="26" cy="70" r="5"/><circle cx="76" cy="70" r="5"/></g>'],
@@ -372,7 +393,8 @@ function setup(){
  $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name,g.k)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="170" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
  $('past').hidden=!S.past.length;$('pastl').innerHTML=S.past.map(p=>`<li><b>${esc(p.d)}</b><span>${esc(p.n[0])} ${+p.s[0]} : ${+p.s[1]} ${esc(p.n[1])}</span></li>`).join('');
  $('anis').innerHTML=[['Spiel auslosen',GA],['Spieler auslosen',PA]].map(([h,l])=>`<div><h3>${h}</h3>${Object.entries(l).map(([k,n])=>`<div class="ar"><label><input type="checkbox" id="an-${k}" data-an="${k}" ${(S.off||[]).includes(k)?'':'checked'}>${n}</label>${calm.matches?'':`<button type="button" data-show="${k}" aria-label="${n} ansehen">Ansehen</button>`}</div>`).join('')}</div>`).join('');
- $('joker').checked=S.joker;$('sample').hidden=!S.sample;info()}
+ $('joker').checked=S.joker;$('early').checked=!!S.early;$('ki-'+(S.show?'show':'free')).checked=true;['modes','earlyl'].forEach(i=>$(i).hidden=!!S.show);$('joker').closest('label').hidden=!!S.show;$('showp').hidden=!S.show;note();info()}
+function note(){$('sample').textContent=S.sample?'Die Namen sind Beispiele, einfach überschreiben.':local||live?'Gespeichert. Die Spieler bleiben, bis du sie änderst.':'Dieser Browser speichert nichts. Privaten Modus ausschalten, sonst sind die Namen nach dem Schließen weg.'}
 function gaps(){const sl=act().reduce((a,g)=>a+per(g),0);return{sl,ok:S.teams.map(t=>t.players.length&&sl%t.players.length===0)}}
 function info(){const n=act().length,{sl,ok}=gaps();
  $('gcount').textContent=`${n} von ${S.games.length} angehakt. Nur angehakte Spiele werden ausgelost.`;
@@ -380,38 +402,53 @@ function info(){const n=act().length,{sl,ok}=gaps();
  $('even').hidden=ok[0]&&ok[1];
  const mt=act().filter(g=>g.m&&g.m!=='Nichts');$('mat').hidden=!mt.length;$('matl').innerHTML=mt.map(g=>`<li><b>${esc(g.name)}:</b> ${esc(g.m)}</li>`).join('');
  $('modes').innerHTML=MODES.map(([k,t,d])=>{const v=[...Array(n)].map((_,i)=>base(i,n,k)),m=Math.max(1,...v);return `<label class="mo"><b><input type="radio" name="mode" id="mo-${k}" value="${k}" ${S.mode===k?'checked':''}>${t}</b><span>${d}</span><div class="bars">${v.map(x=>`<i style="height:${x/m*100}%">${n<17?x:''}</i>`).join('')}</div></label>`}).join('');
- const good=n>0&&S.teams.every(t=>t.players.length);$('start').disabled=!good;
- $('gotxt').textContent=good?`${n} Spiele, ${S.teams[0].players.length} gegen ${S.teams[1].players.length}`:'Es fehlen noch Spieler oder Spiele.'}
+ const full=S.teams.every(t=>t.players.length),good=n>0&&full&&(!S.show||n===SHOW);$('fit').hidden=!S.show||n===SHOW;$('start').disabled=!good;
+ $('gotxt').textContent=good?`${n} Spiele, ${S.teams[0].players.length} gegen ${S.teams[1].players.length}`:S.show&&full?`Die Show braucht ${SHOW} Spiele, angehakt sind ${n}.`:'Es fehlen noch Spieler oder Spiele.'}
 $('setup').addEventListener('input',e=>{const x=e.target,g=S.games.find(g=>g.id===x.closest('.gr')?.dataset.g);
- if(x.dataset.p){S.teams[x.dataset.t].players.find(p=>p.id===x.dataset.p).name=x.value;S.sample=false;$('sample').hidden=true}
+ if(x.dataset.p){S.teams[x.dataset.t].players.find(p=>p.id===x.dataset.p).name=x.value;S.sample=false}
  else if(x.dataset.t)S.teams[x.dataset.t].name=x.value;
  else if(x.classList.contains('nm')){g.name=x.value;x.closest('.gr').querySelector('.ic').innerHTML=icon(x.value,g.k)}
  else if(x.classList.contains('ru'))g.rule=x.value;
  else if(x.name==='mode')S.mode=x.value;
  else if(x.dataset.an)S.off=x.checked?(S.off||[]).filter(k=>k!==x.dataset.an):[...(S.off||[]),x.dataset.an];
  else if(x.id==='joker')S.joker=x.checked;
+ else if(x.id==='early')S.early=x.checked;
+ else if(x.name==='kind'){kind(x.value==='show');save();setup();return $(x.id).focus()}
  else if(g){g.on=x.checked;x.closest('.gr').classList.toggle('off',!g.on)}
- save();x.name==='mode'?0:info()});
+ save();note();x.name==='mode'?0:info()});
 $('setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=S.games.find(g=>g.id===b.closest('.gr')?.dataset.g);let f;
- if(b.dataset.addp){const p=P('');S.teams[b.dataset.addp].players.push(p);f='p-'+p.id}
- else if(b.dataset.delp){const t=S.teams[b.dataset.t];t.players=t.players.filter(p=>p.id!==b.dataset.delp)}
+ if(b.dataset.addp){const p=P('');S.teams[b.dataset.addp].players.push(p);S.sample=false;f='p-'+p.id}
+ else if(b.dataset.delp){const t=S.teams[b.dataset.t];S.sample=false;t.players=t.players.filter(p=>p.id!==b.dataset.delp)}
  else if(b.dataset.n){g.n=Math.max(1,Math.min(8,g.n+ +b.dataset.n));g.max=Math.max(g.max,g.n);b.parentNode.querySelector('span').textContent=g.n+' pro Team';save();info();return}
  else if(b.classList.contains('x'))return ask('Spiel löschen?',`„${g.name||'Ohne Namen'}“ verschwindet aus der Liste. Wenn es nur heute nicht dran sein soll, reicht es, den Haken wegzunehmen.`,'Löschen',()=>{S.games=S.games.filter(x=>x!==g);save();setup()});
  else if(b.id==='addg'){const n=G('',1,2,'');S.games.push(n);f='gn-'+n.id}
  else if(b.id==='mix'){const a=shuf(S.teams.flatMap(t=>t.players)),h=Math.ceil(a.length/2);S.teams[0].players=a.slice(0,h);S.teams[1].players=a.slice(h)}
  else if(b.id==='even')return even();
  else if(b.id==='ideas')return openIdeas();
+ else if(b.id==='stock')return openPool();
+ else if(b.id==='fit')fit();
  else if(b.dataset.show)return preview(b.dataset.show);
  else if(b.id==='start')return begin();else return;
+ if(S.show&&(b.dataset.addp||b.dataset.delp||b.id==='mix'))even(true);
  save();setup();if(f)$(f).focus()});
-function even(){const [a,b]=S.teams.map(t=>t.players.length);if(!a||!b)return;const gs=act(),lim=Math.min(a,b),cap=g=>Math.min(g.max,lim),lo=gs.length,hi=gs.reduce((s,g)=>s+cap(g),0);
+// Große Show: immer 15 Spiele, 1 bis 15 Punkte, Ende sobald ein Team uneinholbar ist
+const SHOW=15;
+function fit(){const on=act(),n=on.length;
+ if(n>SHOW)shuf(on).slice(SHOW).forEach(g=>g.on=false);
+ else{const has=S.games.filter(g=>g.on).map(g=>g.name);shuf(stock().filter(g=>!has.includes(g.name))).slice(0,SHOW-n).forEach(p=>{const h=S.games.find(g=>g.name===p.name);if(h)h.on=true;else S.games.push({...p,id:uid(),on:true})});S.games.sort((x,y)=>y.on-x.on)}
+ even(true)}
+function kind(show){if(!!S.show===show)return;prop=[];
+ if(show){S.free={mode:S.mode,joker:S.joker,early:!!S.early,g:S.games.map(g=>[g.id,g.on,g.n])};Object.assign(S,{show:true,mode:'up',joker:false,early:true});fit()}
+ else{const f=S.free;S.show=false;if(f){Object.assign(S,{mode:f.mode,joker:f.joker,early:f.early});const m=new Map(f.g.map(x=>[x[0],x]));S.games=S.games.filter(g=>m.has(g.id)||!(g.k||g.own));S.games.forEach(g=>{const x=m.get(g.id);if(x){g.on=x[1];g.n=x[2]}});const o=f.g.map(x=>x[0]);S.games.sort((x,y)=>(o.indexOf(x.id)+1||1e3)-(o.indexOf(y.id)+1||1e3));S.free=null}}}
+function even(quiet){const [a,b]=S.teams.map(t=>t.players.length);if(!a||!b)return;const gs=act(),lim=Math.min(a,b),cap=g=>Math.min(g.max,lim),lo=gs.length,hi=gs.reduce((s,g)=>s+cap(g),0);
  gs.forEach(g=>g.n=Math.min(g.n,lim));let sl=gs.reduce((s,g)=>s+g.n,0),best=null;
  for(let T=lo;T<=Math.max(hi,sl);T++)if(T%a===0&&T%b===0&&(best===null||Math.abs(T-sl)<=Math.abs(best-sl)))best=T;
+ if(best===null&&quiet)return;
  if(best===null)return ask('Geht nicht ganz auf',`Mit ${a} gegen ${b} Spielern und ${lo} Spielen gibt es keine Verteilung, bei der alle gleich oft drankommen. Der Unterschied bleibt aber bei höchstens einem Einsatz. Ein Spiel mehr oder weniger kann helfen.`,'Alles klar',()=>{},true);
  while(sl<best){const g=shuf(gs.filter(g=>g.n<cap(g))).sort((x,y)=>x.n-y.n)[0];if(!g)break;g.n++;sl++}
  while(sl>best){const g=shuf(gs.filter(g=>g.n>1)).sort((x,y)=>y.n-x.n)[0];if(!g)break;g.n--;sl--}
- save();setup()}
-function begin(){const old=S;S={...S,phase:'ready',rounds:[],cur:null,jk:null,start:rnd(2)};
+ if(!quiet){save();setup()}}
+function begin(){if(S.show&&!gaps().ok.every(Boolean))even(true);const old=S;S={...S,phase:'ready',rounds:[],cur:null,jk:null,start:rnd(2)};
  S.teams.forEach((t,i)=>{t.name=t.name.trim()||'Team '+(i+1);t.players.forEach((p,k)=>p.name=p.name.trim()||'Spieler '+(k+1))});save();boing();show(old)}
 function ask(h,p,y,fn,solo){$('dh').textContent=h;$('dp').textContent=p;$('dy').textContent=y;$('dn').hidden=!!solo;$('dy').onclick=()=>{$('dlg').close();fn()};$('dlg').showModal()}
 $('dn').onclick=()=>$('dlg').close();
@@ -419,23 +456,54 @@ $('dn').onclick=()=>$('dlg').close();
 /* ---------- Zufallsauswahl ---------- */
 let prop=[],seen=new Set();
 // Übersprungene Spiele kommen erst wieder, wenn der Vorrat durch ist.
-function fresh1(not=[]){const busy=[...prop,...not].map(g=>g.name),all=IDEAS.filter(g=>!busy.includes(g.name));let l=all.filter(g=>!seen.has(g.name));
+function fresh1(not=[]){const busy=[...prop,...not].map(g=>g.name),all=stock().filter(g=>!busy.includes(g.name));let l=all.filter(g=>!seen.has(g.name));
  if(!l.length){seen=new Set(busy);l=all}const g=some(l);if(g)seen.add(g.name);return g}
 function fill(n){while(prop.length<n){const g=fresh1();if(!g)break;prop.push(g)}prop.length=Math.min(n,prop.length)}
-const idea=(g,i)=>`<div class="id">${icon(g.name,g.k)}<div style="display:block"><b>${esc(g.name)}</b> <small>${KIND[g.k]}, ${g.n} pro Team</small><p>${esc(g.rule)}</p><small>Material: ${esc(g.m)}</small></div><button type="button" data-i="skip" data-k="${i}" aria-label="${esc(g.name)} überspringen">Überspringen</button></div>`;
-function drawIdeas(){$('in').textContent=prop.length+(prop.length===1?' Spiel':' Spiele');$('il').innerHTML=prop.map(idea).join('')}
-function openIdeas(){if(!prop.length)fill(Math.max(1,Math.min(30,act().length||11)));drawIdeas();$('idlg').showModal()}
+const kindOf=g=>(g.own?'Eigenes Spiel':'')+(g.own&&KIND[g.k]?', ':'')+(KIND[g.k]||'');
+const idea=(g,i)=>`<div class="id">${icon(g.name,g.k)}<div style="display:block"><b>${esc(g.name)}</b> <small>${kindOf(g)}, ${g.n} pro Team</small><p>${esc(g.rule)}</p>${g.m?`<small>Material: ${esc(g.m)}</small>`:''}</div><button type="button" data-i="skip" data-k="${i}" aria-label="${esc(g.name)} überspringen">Überspringen</button></div>`;
+function drawIdeas(){$('in').textContent=prop.length+(prop.length===1?' Spiel':' Spiele');$('il').innerHTML=prop.map(idea).join('')||'<p style="padding:20px 0">Im Spielevorrat ist gerade kein passendes Spiel angehakt.</p>'}
+function openIdeas(){if(S.show&&prop.length!==SHOW)prop=[];if(!prop.length)fill(S.show?SHOW:Math.max(1,Math.min(30,act().length||11)));document.querySelectorAll('[data-i=less],[data-i=more],[data-i=add]').forEach(b=>b.hidden=!!S.show);drawIdeas();$('idlg').showModal()}
 function pop(e,d=0){if(!calm.matches)an(e,[{transform:'rotateX(90deg)',opacity:0},{transform:'none',opacity:1}],{duration:280,delay:d})}
 $('idlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.i;
  if(a==='close')return $('idlg').close();
- if(a==='skip'){const k=+b.dataset.k,g=fresh1();if(!g)return;prop[k]=g;cluck();const o=$('il').children[k];o.outerHTML=idea(g,k);const n=$('il').children[k];pop(n);n.querySelector('button').focus({preventScroll:true})}
- if(a==='all'){const n=prop.length,old=prop;prop=[];const nw=[];for(let i=0;i<n;i++){prop=nw;const g=fresh1(n*2<=IDEAS.length?old:[]);if(g)nw.push(g)}prop=nw;boing();drawIdeas();$('il').scrollTop=0;[...$('il').children].forEach((x,i)=>pop(x,i*40))}
+ if(a==='pool')return openPool();
+ if((a==='only'||a==='add')&&!prop.length)return;
+ if(a==='skip'){const k=+b.dataset.k,g=fresh1();if(!g)return ask('Kein weiteres Spiel da','Alle angehakten Spiele aus dem Vorrat stehen schon in der Auswahl.','Alles klar',()=>{},true);prop[k]=g;cluck();const o=$('il').children[k];o.outerHTML=idea(g,k);const n=$('il').children[k];pop(n);n.querySelector('button').focus({preventScroll:true})}
+ if(a==='all'){const n=prop.length,old=prop;prop=[];const nw=[];for(let i=0;i<n;i++){prop=nw;const g=fresh1(n*2<=stock().length?old:[]);if(g)nw.push(g)}prop=nw;boing();drawIdeas();$('il').scrollTop=0;[...$('il').children].forEach((x,i)=>pop(x,i*40))}
  if(a==='less'&&prop.length>1){prop.pop();drawIdeas()}
  if(a==='more'&&prop.length<30){fill(prop.length+1);drawIdeas();$('il').scrollTop=1e6}
  if(a==='only'||a==='add'){const nm=prop.map(g=>g.name);
-  if(a==='only'){S.games=S.games.filter(g=>!g.k||nm.includes(g.name));S.games.forEach(g=>g.on=false)}
+  if(a==='only'){S.games=S.games.filter(g=>!(g.k||g.own)||nm.includes(g.name));S.games.forEach(g=>g.on=false)}
   prop.forEach(p=>{const h=S.games.find(g=>g.name===p.name);if(h)h.on=true;else S.games.push({...p,id:uid(),on:true})});
-  if(a==='only')S.games.sort((x,y)=>y.on-x.on);prop=[];save();setup();$('idlg').close();fan();$('ideas').scrollIntoView({block:'start'})}});
+  if(a==='only')S.games.sort((x,y)=>y.on-x.on);prop=[];if(S.show)even(true);save();setup();$('idlg').close();fan();$('ideas').scrollIntoView({block:'start'})}});
+
+/* ---------- Spielevorrat ---------- */
+let edit=null;
+const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+$('pk').innerHTML=Object.entries(KIND).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'<option value="">Sonstiges</option>';
+$('pa').innerHTML=$('pz').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join('');
+function openPool(){$('ps').value='';form(null);drawPool();$('pdlg').showModal();$('pool').scrollTop=0}
+function drawPool(){const q=$('ps').value.trim().toLowerCase(),A=stockAll(),ban=S.ban||[],own=(S.own||[]).length;
+ $('pc').textContent=`${A.filter(g=>!ban.includes(g.name)).length} von ${A.length} Spielen sind angehakt und können vorgeschlagen werden.${own?` Eigene Spiele: ${own}.`:''}`;
+ $('pool').innerHTML=A.map((g,i)=>[g,i]).filter(([g])=>!q||(g.name+' '+g.rule+' '+(g.m||'')).toLowerCase().includes(q)).map(([g,i])=>`<div class="id ${ban.includes(g.name)?'off':''}"><input type="checkbox" id="po-${i}" data-n="${esc(g.name)}" ${ban.includes(g.name)?'':'checked'} aria-label="${esc(g.name)} vorschlagen">${icon(g.name,g.k)}<div style="display:block"><b>${esc(g.name)}</b> <small>${kindOf(g)}, ${g.n} pro Team</small><p>${esc(g.rule)}</p>${g.m?`<small>Material: ${esc(g.m)}</small>`:''}</div>${g.own?`<div class="bt"><button type="button" data-p="edit" data-n="${esc(g.name)}">Ändern</button><button type="button" data-p="del" data-n="${esc(g.name)}" aria-label="${esc(g.name)} löschen">✕</button></div>`:''}</div>`).join('')||'<p style="padding:20px 0">Kein Spiel gefunden.</p>'}
+function form(g){edit=g&&g.name?g.name:null;$('pf').hidden=!g;$('pe').hidden=true;if(!g)return;$('pn').value=g.name||'';$('pr').value=g.rule||'';$('pm').value=g.m||'';$('pk').value=g.k??'g';$('pa').value=g.n||1;$('pz').value=g.max||2;$('pn').focus()}
+// Offene Vorschläge an den geänderten Vorrat anpassen
+function poolChanged(){save();const n=prop.length,l=stock();prop=prop.map(p=>l.find(g=>g.name===p.name)).filter(Boolean);fill(n);if($('idlg').open)drawIdeas();drawPool()}
+$('pf').addEventListener('submit',e=>{e.preventDefault();const name=$('pn').value.trim(),bad=t=>{$('pe').textContent=t;$('pe').hidden=false;$('pn').focus()};
+ if(!name)return bad('Bitte einen Namen eintragen.');
+ if(stockAll().some(g=>same(g.name,name)&&g.name!==edit))return bad('Ein Spiel mit diesem Namen ist schon im Vorrat.');
+ const n=+$('pa').value,g={name,rule:$('pr').value.trim(),m:$('pm').value.trim(),k:$('pk').value,n,max:Math.max(n,+$('pz').value),own:true};
+ if(edit){S.own=S.own.map(x=>x.name===edit?g:x);S.ban=(S.ban||[]).map(x=>x===edit?name:x);S.games=S.games.map(x=>x.own&&x.name===edit?{...x,...g}:x);prop=prop.map(x=>x.name===edit?g:x)}else S.own=[g,...(S.own||[])];
+ form(null);$('ps').value='';poolChanged();setup();$('pool').scrollTop=0});
+$('ps').addEventListener('input',drawPool);
+$('pool').addEventListener('change',e=>{const n=e.target.dataset.n;S.ban=e.target.checked?(S.ban||[]).filter(x=>x!==n):[...(S.ban||[]),n];const y=$('pool').scrollTop,id=e.target.id;poolChanged();$('pool').scrollTop=y;$(id)?.focus({preventScroll:true})});
+$('pdlg').addEventListener('click',e=>{const b=e.target.closest('button'),a=b?.dataset.p;if(!a)return;const g=(S.own||[]).find(x=>x.name===b.dataset.n);
+ if(a==='close')$('pdlg').close();
+ if(a==='new')form({});if(a==='cancel')form(null);if(a==='edit'){form(g);$('pf').scrollIntoView({block:'nearest'})}
+ if(a==='del')ask('Aus dem Vorrat löschen?',`„${g.name}“ wird dann nicht mehr vorgeschlagen. Steht es schon in deiner Spieleliste, bleibt es dort.`,'Löschen',()=>{S.own=S.own.filter(x=>x!==g);S.ban=(S.ban||[]).filter(x=>x!==g.name);S.games.forEach(x=>{if(x.own&&x.name===g.name){delete x.own;x.k=''}});if(edit===g.name)form(null);poolChanged()});
+ if(a==='take'){const l=S.games.filter(x=>x.name.trim()&&!stockAll().some(y=>same(y.name,x.name)));
+  if(!l.length)return ask('Nichts zu übernehmen','Alle Spiele aus deiner Liste sind schon im Vorrat.','Alles klar',()=>{},true);
+  S.own=[...l.map(x=>({name:x.name.trim(),rule:x.rule,m:x.m||'',k:x.k||'',n:x.n,max:Math.max(x.max,x.n),own:true})),...(S.own||[])];poolChanged();$('pool').scrollTop=0}});
 
 /* ---------- Neue Version erkennen ----------
    Die App lädt im Hintergrund ihre eigene index.html neu und vergleicht VERSION. */
@@ -449,11 +517,12 @@ async function check(hand){if(!canCheck||!hand&&Date.now()-lastCheck<6e4)return;
  try{const v=await load(here+'?neu='+Date.now(),'no-store');if(!v)m='Auf dem Server wurde keine Versionsnummer gefunden.';
   if(v&&later(v,VERSION)){newer=v;m=`Version ${v} ist verfügbar.`;$('un').textContent=`Version ${v} ist da.`;$('upd').hidden=false;if(!$('stage').hidden&&!running)ctl()}}
  catch{m='Suche nicht möglich. Besteht eine Internetverbindung?'}
- $('vt').textContent=`Version ${VERSION}. `+(hand||newer?m:'')}
+ $('vt').textContent=hand||newer?m:''}
 async function update(){keep();$('ub').disabled=true;try{if(await load(here,'reload')===newer)return location.replace(here)}catch{}location.replace(here+'?v='+newer)}
-$('vt').textContent=`Version ${VERSION}. `+(inClaude?'In Claude aktualisiert sich die App von selbst.':canCheck?'':'Als Datei geöffnet kann die App nicht nach Updates suchen.');
+document.querySelectorAll('.v').forEach(e=>e.textContent='Version '+VERSION);
+$('vt').textContent=(inClaude?'In Claude aktualisiert sich die App von selbst.':canCheck?'':'Als Datei geöffnet kann die App nicht nach Updates suchen.');
 $('vc').hidden=!canCheck;$('vc').onclick=()=>check(true);$('ub').onclick=update;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('online',()=>check());setInterval(()=>check(),18e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return check();if(demo)return;clearTimeout(tm);if(S.rev)push()});addEventListener('online',()=>check());setInterval(()=>check(),18e5);
 
 /* ---------- Bühne ---------- */
 let tok=0,running=false,fast=false,wake=null;
@@ -479,6 +548,7 @@ function board(){const s=score(),n=act().length,i=S.rounds.length;
  $('tl').innerHTML=[...Array(Math.max(n,i+(S.phase==='end'?0:1)))].map((_,k)=>{const r=S.rounds[k];return r?`<span class="${'AB'[r.w]}">${r.val}<small>${esc(game(r.g).name)}</small></span>`:`<span ${k===i&&S.phase!=='end'?'class="now"':''}>${k===i?val():base(k)}<small>${k===i&&S.cur?.g&&!running&&S.phase==='play'?esc(game(S.cur.g).name):'?'}</small></span>`}).join('')}
 function status(){const s=score(),i=S.rounds.length,n=act().length,l=s[0]===s[1]?-1:+(s[1]>s[0]),N=t=>S.teams[t].name;
  if(i>=n)return 'Gleichstand! Ein Spiel entscheidet alles.';
+ if(!i&&S.show)return '15 Spiele, 120 Punkte. Wer zuerst 61 hat, gewinnt.';
  if(!i)return `${n} Spiele warten. Was kommt zuerst dran?`;
  if(l<0)return 'Gleichstand. Das Huhn ist nervös.';
  const lead=s[l]-s[1-l];
@@ -491,7 +561,7 @@ function eggs(){const p=pool(),r=$('arena').getBoundingClientRect(),W=r.width*.9
  for(let x=30;x<340;x+=2){const c=Math.floor((W+x*.16)/(x*1.16));if(c&&Math.ceil(p.length/c)*x*1.62+x*.3<=H)e=x}
  return `<div class="eggs" style="--e:${e}px">${p.map(g=>`<div class="egg" data-g="${g.id}" style="--s:${SH[S.games.indexOf(g)%5]};--k:${Math.min(.19,1.7/Math.max(...g.name.split(/[\s-]+/).map(w=>w.length))).toFixed(3)}">${esc(g.name)}</div>`).join('')}</div>`}
 const gc=(c='')=>{const g=game(S.cur.g);return `<div class="gc ${c}">${icon(g.name,g.k)}<div><div class="d">${esc(g.name)}</div><p>${esc(g.rule)}</p></div></div>`};
-const lines=(w,ids)=>`<div class="row">${[0,1].map(t=>`<div class="side">${(ids?ids[t]:S.teams[t].players.map(p=>p.id)).map(id=>fig(t,id,w,ids?'jump':'')).join('')}</div>`).join(ids?'<span class="vs d">gegen</span>':'')}</div>`;
+const lines=(w,ids)=>{const C=[0,1].map(counts);return `<div class="row">${[0,1].map(t=>`<div class="side">${(ids?ids[t]:S.teams[t].players.map(p=>p.id)).map(id=>fig(t,id,w,ids?'jump':'',ids?'':` <small>${C[t][id]}×</small>`)).join('')}</div>`).join(ids?'<span class="vs d">gegen</span>':'')}</div>`};
 const fw=(k,h)=>{const r=$('arena').getBoundingClientRect(),W=r.width*.44,H=r.height*h;let w=26;for(let x=26;x<260;x+=2){const c=Math.floor(W/(x+r.width*.01));if(c&&Math.ceil(k/c)*(x*1.5+6)<=H)w=x}return w+'px'};
 const most=()=>Math.max(...S.teams.map(t=>t.players.length));
 function view(){const L=$('lay');
@@ -697,7 +767,8 @@ function act2(a){const old=S,o=c=>{S={...S,...c};save();show(old)};
  if(a==='players'){const n=per(game(S.cur.g)),x=choose(PA,S.lp,n>=most()?['falle']:[]);o({phase:'play',lp:x,cur:{...S.cur,ap:x,p:[pick(0,n),pick(1,n)]}})}
  if(a[0]==='j')o({jk:+a[2]});if(a==='nojk')o({jk:null});
  if(/^w\d/.test(a)&&S.phase==='play'){const rounds=[...S.rounds,{g:S.cur.g,p:S.cur.p,w:+a[1],val:val(),jk:S.jk}],s=rounds.reduce((x,r)=>(x[r.w]+=r.val,x),[0,0]);
-  const end=rounds.length>=act().length&&s[0]!==s[1];
+  const b4=S;S={...S,rounds,jk:null};const done=S.early&&s[0]!==s[1]&&Math.abs(s[0]-s[1])>open(rounds.length,+(s[0]>s[1]));S=b4;
+  const end=done||rounds.length>=act().length&&s[0]!==s[1];
   o({rounds,cur:null,jk:null,phase:end?'end':'ready',past:end?[{d:new Date().toLocaleDateString('de-DE'),n:S.teams.map(t=>t.name),s},...S.past].slice(0,30):S.past})}
  if(a==='undo'){if(S.phase==='play')o({phase:'game',cur:{...S.cur,p:null}});else if(S.phase==='game')o({phase:'ready',cur:null});
   else if(S.rounds.length){const r=S.rounds.at(-1);o({rounds:S.rounds.slice(0,-1),cur:{g:r.g,p:r.p},jk:r.jk,phase:'play',past:S.phase==='end'?S.past.slice(1):S.past})}}
@@ -712,7 +783,7 @@ let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!
 
 const hot=window.claude?.hot;
 function start(d){let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch{}
- for(const x of[l,d?.S])if(x?.v===1&&x.rev>=S.rev)S=x;show(null,true);link();check()}
+ for(const x of[l,d?.S])if(x?.v===1&&x.rev>=S.rev){S=x;stored=true}keep();show(null,true);link();check()}
 hot?.snapshot?.(()=>({S:demo||S}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
