@@ -2,13 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spiele-Olympiade</title>
 <meta name="claude:search" content="Partyspiel-App für eine Spiele-Olympiade mit zwei Teams. Man trägt Spieler ein, wählt eigene Spiele oder lässt sich welche aus über 50 Hausspielen vorschlagen, lost beides live am Fernseher aus und vergibt Punkte. Zehn Trickanimationen losen aus, etwa Huhn, Glücksrad, Greifarm, Eierrennen, Ufo, Disco und Tortenwurf. Gelbe Arena mit Anzeigetafel, Turnierplaner, Game Night Scoreboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
 <style>
 /* Dotter-Gelb als Bühne, Himbeer und Blau als Teamfarben, Tartanbahn als Boden */
-:root{color-scheme:light;--bg:#ffcf33;--deep:#f5b400;--ink:#2b1608;--a:#c2185b;--b:#1450b8;--track:#d9562c;--card:#fff;--line:#e3b01a}
+:root{color-scheme:light;--bg:#ffcf33;--deep:#f5b400;--ink:#2b1608;--a:#c2185b;--b:#1450b8;--track:#d9562c;--card:#fff;--line:#e3b01a;--top:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),16px))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -28,7 +28,7 @@ input[type=text]{font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);bac
 <body>
 
 <style>
-#setup{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 110px}
+#setup{max-width:1240px;margin:auto;padding:var(--top) max(16px,3vw,env(safe-area-inset-right,0px)) calc(120px + env(safe-area-inset-bottom,0px)) max(16px,3vw,env(safe-area-inset-left,0px))}
 #setup>header{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,26vw,270px);align-items:end;gap:16px;padding-top:20px}
 #setup h1{font-size:clamp(36px,7vw,68px)}
 #setup header p{max-width:46ch;margin:10px 0 20px}
@@ -66,6 +66,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 #anis>div{background:#fff;border-radius:16px;padding:8px 16px}#anis h3{font-size:18px;margin:8px 0}
 .ar{display:flex;align-items:center;gap:12px;border-top:1px solid #eee2c0;padding:6px 0}.ar label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}.ar button{border-color:#e6d6ab}
 @media(max-width:620px){#anis{grid-template-columns:minmax(0,1fr)}}
+#funs{display:flex;gap:10px;max-width:560px;margin-top:14px}#funs>div{flex:1}#funs svg{display:block;width:100%}
 #past{margin-top:36px}#past ol{list-style:none;margin:10px 0 0;padding:0}
 #past li{padding:9px 0;border-top:2px solid var(--deep);display:flex;flex-wrap:wrap;gap:4px 18px}
 #go{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:12px max(16px,3vw) max(12px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:5}
@@ -108,6 +109,8 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
   <h2 id="anh">Auslosung</h2>
   <p>Aus den angehakten Animationen kommt jedes Mal eine andere.</p>
   <div id="anis"></div>
+  <label class="opt"><input type="checkbox" id="fun"><span><b>Zufällige Figuren.</b> Bei jeder Auslosung sehen die Spieler anders aus, mit neuen Hüten, Gesichtern und Körpern. Das Namensschild behält die Teamfarbe.</span></label>
+  <div id="funs" class="A" aria-hidden="true"></div>
   <section id="past" hidden><h2>Bisherige Olympiaden</h2><ol id="pastl"></ol></section>
   <footer id="ver"><span id="vt"></span><button id="vc" type="button">Nach neuer Version suchen</button></footer>
   <div id="go"><span><span id="gotxt"></span><small class="v"></small></span><button id="start" type="button">Olympiade starten</button></div>
@@ -116,11 +119,11 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 <style>
 #stage{height:100%;min-height:360px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden}
 #board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);color:#fff}
-.sc{background:var(--t);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(4px,1.2vh,14px) clamp(10px,2.5vw,40px)}
+.sc{background:var(--t);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(clamp(4px,1.2vh,14px) + var(--top)) max(clamp(10px,2.5vw,40px),env(safe-area-inset-right,0px)) clamp(4px,1.2vh,14px) max(clamp(10px,2.5vw,40px),env(safe-area-inset-left,0px))}
 .sc.B{flex-direction:row-reverse;text-align:right}
 .sc .n{font-size:clamp(17px,3.2vw,52px);overflow-wrap:anywhere}
 .sc .p{font-size:clamp(38px,6.4vw,112px);line-height:.95;flex:none}
-#mid{background:var(--ink);padding:6px clamp(10px,2.4vw,40px);display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:clamp(13px,1.5vw,24px);line-height:1.25}
+#mid{background:var(--ink);padding:calc(6px + var(--top)) clamp(10px,2.4vw,40px) 6px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:clamp(13px,1.5vw,24px);line-height:1.25}
 #mid .d{font-size:clamp(20px,3vw,50px);color:var(--bg)}
 #arena{position:relative;overflow:hidden;container-type:size}
 #bg{position:absolute;inset:0;width:100%;height:100%}
@@ -142,9 +145,9 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .gc.sm svg{width:min(15cqh,14cqw)}.gc.sm .d{font-size:clamp(23px,min(8cqh,6cqw),76px)}.gc.sm{padding:1.2cqh 3cqw}
 .row{display:flex;justify-content:space-between;gap:4cqw;width:100%}
 .side{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1cqh 1cqw}
-.f{width:var(--w);text-align:center;color:#fff;transform-origin:50% 100%}
-.f svg{width:100%;display:block;overflow:visible}
-.f b{display:inline-block;background:var(--t);font:400 max(13px,calc(var(--w)*.2))/1.15 "Lilita One",Impact,sans-serif;border-radius:8px;padding:2px 8px;max-width:100%;overflow-wrap:anywhere;border:2px solid #fff}
+.f{width:var(--sl);text-align:center;color:#fff;transform-origin:50% 100%}
+.f svg{width:var(--w);margin:auto;display:block;overflow:visible}
+.f b{display:inline-block;background:var(--t);font:400 var(--f)/1.15 "Lilita One",Impact,sans-serif;border-radius:8px;padding:2px 4px;white-space:nowrap;border:2px solid #fff}
 .vs{align-self:center;font-size:clamp(20px,9cqh,90px)}
 .wheel{position:relative;width:min(74cqh,58cqw);flex:none;margin-right:min(14cqh,12cqw)}.wheel svg{display:block;width:100%}
 .mm .egg{pointer-events:none}.fried svg{display:block;width:100%}.fried{align-self:center}
@@ -157,7 +160,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .dark{position:absolute;inset:0;background:#24104ae8}.disco .gc,.disco #say,.disco .row{position:relative;z-index:2}
 .spot{aspect-ratio:1/1.25;border-radius:50%;background:radial-gradient(closest-side,#fff6b8,#ffe26aee 60%,#ffe26a00)}
 .hole{aspect-ratio:1/.3;border-radius:50%;background:#1c0d04;box-shadow:inset 0 6px 0 #000}
-.row,.side,.f{position:relative}.f small{font-size:.8em;opacity:.85;white-space:nowrap}
+.row,.side,.f{position:relative}.f small{display:block;font-size:.85em;line-height:1.1}
 .jump{animation:jump .7s ease-in-out infinite alternate}
 .f:nth-child(2n).jump{animation-delay:-.35s}
 @keyframes jump{to{transform:translateY(-9%) rotate(3deg)}}
@@ -177,6 +180,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 dialog{border:0;border-radius:20px;padding:24px;max-width:min(420px,90vw);color:var(--ink);background:#fff}
 dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{display:flex;flex-wrap:wrap;gap:10px}
 @media(min-width:1000px) and (min-height:560px){#tl small{display:block}}
+@media(max-width:480px){#ctl .quiet{padding:8px 7px}}
 @media(max-height:480px){#ctl{padding:4px 6px;gap:4px}#ctl button,#ctl button.main{padding:6px 9px;font-size:15px}#tl{padding-bottom:3px}#tl span{padding:1px}}
 </style>
 <main id="stage" hidden>
@@ -218,7 +222,7 @@ dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{dis
 
 <script>
 {
-const VERSION='1.6.0'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
+const VERSION='1.7.0'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.floor(Math.random()*n),uid=()=>Math.random().toString(36).slice(2,9);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -385,8 +389,35 @@ const HEN=svg(`<path d="M22 58Q2 50 6 24Q18 30 24 42Q22 26 32 20Q36 36 42 46Z" f
 const MM=svg(`<path d="M8 24Q8 8 50 8Q92 8 92 24V62Q92 78 50 78Q8 78 8 62Z" fill="#fff"/><path d="M70 10Q92 12 92 24V62Q92 74 70 77Z" fill="#f3d9e2"/><ellipse cx="50" cy="22" rx="38" ry="11" fill="#fff" stroke="#f3d9e2" stroke-width="3"/><circle cx="36" cy="48" r="5" fill="#2b1608"/><circle cx="60" cy="48" r="5" fill="#2b1608"/><path d="M38 58Q48 70 58 58" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>`,'0 4 100 78');
 const FACE=['<path d="M40 62Q50 74 62 62" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>','<ellipse cx="51" cy="66" rx="7" ry="8" fill="#7a1c22"/>','<path d="M38 60H64Q62 76 51 76Q40 76 38 60Z" fill="#7a1c22"/><path d="M41 61H61V65H41Z" fill="#fff"/>','<path d="M40 68Q46 60 52 67T64 64" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>'];
 const SKIN=['#ffe3c2','#e9b98a','#c98d5e','#fff0d9'];
+/* ---------- Zufällige Figuren ----------
+   Aus einer Zahl (sk) entsteht auf jedem Gerät dasselbe Aussehen. Hut und Band tragen immer die Teamfarbe. */
+const INK='#2b1608',seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mixed=(a,f)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TONE=['#ffe3c2','#e9b98a','#c98d5e','#9fd8c4','#c9b6f2','#ffd166','#f7a072','#a7d3f5','#b8d977','#f3f0ea'];
+const BODY=['M50 6C74 6 90 42 90 68C90 92 72 106 50 106S10 92 10 68C10 42 26 6 50 6Z','M50 14A46 46 0 1 1 49.9 14Z','M24 14H76Q88 14 88 26V92Q88 106 74 106H26Q12 106 12 92V26Q12 14 24 14Z','M12 58Q12 8 50 8T88 58V106L76 96 63 106 50 96 37 106 24 96 12 106Z','M20 46Q20 8 50 8T80 46V94Q80 106 68 106H32Q20 106 20 94Z','M'+[...Array(36)].map((_,i)=>{const a=i*Math.PI/18,q=i%2?47:40;return (50+q*Math.sin(a)).toFixed(1)+' '+(59-q*Math.cos(a)).toFixed(1)}).join('L')+'Z'];
+const PAT=['','<g fill="#fff9"><circle cx="22" cy="84" r="7"/><circle cx="76" cy="88" r="9"/><circle cx="48" cy="98" r="6"/><circle cx="80" cy="40" r="5"/><circle cx="18" cy="52" r="5"/></g>','<path d="M0 82H100M0 95H100" stroke="#fff9" stroke-width="7"/>','<ellipse cx="50" cy="98" rx="27" ry="24" fill="#fff9"/>','<path d="M0 90 12 80 24 90 36 80 48 90 60 80 72 90 84 80 96 90 108 80" fill="none" stroke="#0003" stroke-width="6"/>','<g fill="#d9562c88"><circle cx="24" cy="66" r="6"/><circle cx="78" cy="66" r="6"/></g>'];
+const eye=(x,q=7,y=53)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#fff"/><circle cx="${x+1}" cy="${y+1}" r="${q/2}" fill="${INK}"/>`;
+const EYES=[eye(38)+eye(63),eye(38,9,51)+eye(64,6,54),`${eye(38)+eye(63)}<g fill="none" stroke="${INK}" stroke-width="3.5"><circle cx="38" cy="53" r="11"/><circle cx="63" cy="53" r="11"/><path d="M49 52H52"/></g>`,`<path d="M22 45H80V51Q78 64 65 63Q54 62 51 51Q48 62 37 63Q24 64 22 51Z" fill="${INK}"/><path d="M29 49 36 58M57 49 64 58" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,eye(51,13,50),`<g fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"><path d="M30 53Q38 60 46 53M56 53Q64 60 72 53"/></g>`,eye(30,6)+eye(51,7,49)+eye(72,6),`<g fill="#c2185b"><path d="M38 62C22 50 30 41 38 48C46 41 54 50 38 62Z"/><path d="M64 62C48 50 56 41 64 48C72 41 80 50 64 62Z"/></g>`,`${eye(38)+eye(63)}<path d="M28 41 46 46M73 41 56 46" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`];
+const MOUTH=[...FACE,`<path d="M38 66H64Q62 76 51 76Q40 76 38 66Z" fill="#7a1c22"/><path d="M46 72H57V82Q51 88 46 82Z" fill="#f28aa0"/>`,`<path d="M51 68Q42 60 30 70Q40 78 51 71Q62 78 72 70Q60 60 51 68Z" fill="${INK}"/>`,`<path d="M37 68H65" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M42 69H48L45 78ZM54 69H60L57 78Z" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`,`<path d="M36 65H66V75H36Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M46 65V75M56 65V75" stroke="${INK}" stroke-width="2"/>`];
+const BAND='<path d="M20 37Q50 24 80 37L83 46Q50 34 17 46Z" fill="var(--t)"/>';
+const HAT=['<path d="M50-19 68 20Q50 26 32 20Z" fill="var(--t)"/><g fill="#fff"><circle cx="50" cy="-18" r="6"/><circle cx="47" cy="3" r="3.5"/><circle cx="56" cy="12" r="3.5"/><circle cx="41" cy="15" r="3"/></g>',
+'<path d="M28 22 22-8 38 6 50-15 62 6 78-8 72 22Z" fill="#f5b400"/><path d="M28 14H72V24H28Z" fill="var(--t)"/><circle cx="50" cy="19" r="3" fill="#fff"/>',
+'<path d="M20 24Q22-8 50-8T80 24Z" fill="var(--t)"/><path d="M58 16Q92 12 102 26Q80 28 58 25Z" fill="var(--t)"/><path d="M58 16Q92 12 102 26Q80 28 58 25Z" fill="#0004"/><circle cx="50" cy="-8" r="4" fill="#fff"/>',
+'<path d="M30 16Q28-18 42-13Q50-6 58-13Q72-18 70 16Z" fill="#a8692e"/><path d="M29 8H71V17H29Z" fill="var(--t)"/><path d="M2 12Q14 24 50 24T98 12Q92 30 50 30T2 12Z" fill="#8a5220"/>',
+'<g fill="#fff"><circle cx="34" cy="-2" r="13"/><circle cx="66" cy="-2" r="13"/><circle cx="50" cy="-7" r="13"/><path d="M30 0H70V20H30Z"/></g><path d="M29 13H71V24H29Z" fill="var(--t)"/>',
+'<path d="M24 16Q6 12 6-14Q18-2 32 4ZM76 16Q94 12 94-14Q82-2 68 4Z" fill="#fff3dc"/><path d="M20 24Q22-8 50-8T80 24Z" fill="#8d8a99"/><path d="M19 16H81V26H19Z" fill="var(--t)"/><g fill="#fff"><circle cx="30" cy="21" r="2.5"/><circle cx="50" cy="21" r="2.5"/><circle cx="70" cy="21" r="2.5"/></g>',
+'<path d="M20 24Q22-6 50-6T80 24Z" fill="var(--t)"/><path d="M40 24Q40-6 50-6T60 24Z" fill="#ffcf33"/><path d="M50-6V-13" stroke="#2b1608" stroke-width="3"/><path d="M50-13Q30-22 26-13T50-13Q70-4 74-13T50-13Z" fill="#d4212f"/>',
+'<path d="M30-19H70V20H30Z" fill="#2b1608"/><path d="M30 8H70V18H30Z" fill="var(--t)"/><path d="M16 17H84V25H16Z" fill="#2b1608"/>',
+`<g fill="#5d3512"><circle cx="22" cy="24" r="13"/><circle cx="28" cy="6" r="14"/><circle cx="50" cy="-3" r="15"/><circle cx="72" cy="6" r="14"/><circle cx="78" cy="24" r="13"/><path d="M28 6H72V28H28Z"/></g>`+BAND,
+BAND+'<path d="M50 12 24-4V28ZM50 12 76-4V28Z" fill="var(--t)"/><path d="M50 12 24-4V28ZM50 12 76-4V28Z" fill="#fff3"/><circle cx="50" cy="12" r="7" fill="var(--t)"/><circle cx="50" cy="12" r="7" fill="#0002"/>',
+'<path d="M72 34Q92 6 78-18Q60 0 68 34Z" fill="#fff"/><path d="M71 32Q80 8 78-14" stroke="#2b1608" stroke-width="2" fill="none"/>'+BAND,
+'<path d="M43 24 50-19 57 24Z" fill="#ffcf33"/><path d="M45 12 56 8M47 1 54-2" stroke="#c98a00" stroke-width="2.5"/><path d="M24 24 20 4 38 16ZM76 24 80 4 62 16Z" fill="#fff" stroke="#e9b98a" stroke-width="2"/>'+BAND];
+function look(sk,k){const f=seeded(sk),kinds=[HAT,BODY,TONE,EYES,MOUTH,PAT].map(l=>mixed(l,f)),[hat,body,tone,eyes,mouth,pat]=kinds.map(l=>l[k%l.length]),id=`fc${sk}-${k}`;
+ return svg(`<g stroke="${INK}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 100v16h-8M62 100v16h8M28 76Q2 68 4 52M72 76Q98 68 96 52"/></g><clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><path d="M0 0H100V120H0Z" fill="${tone}"/>${pat}<path d="M80 0Q92 66 34 110H100V0Z" fill="#0000001a"/></g>${eyes}${mouth}${hat}`,'0 -22 100 142')}
+const tall=()=>S.fun?1.42:1.2,skin=()=>S.cur?.sk??S.rounds.at(-1)?.sk??1,newSk=()=>1+rnd(1e6);
+
 const fig=(t,id,w,c='',x='')=>{const p=S.teams[t].players,i=Math.max(0,p.findIndex(x=>x.id===id)),k=i+t*2;
- return `<div class="f ${c}" data-id="${id}" style="--w:${w};--t:var(--${'ab'[t]})">${svg(`<g stroke="#2b1608" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 100v16h-8M62 100v16h8M14 72Q2 66 4 52M86 72Q98 66 96 52"/></g><path d="M50 6C74 6 90 42 90 68C90 92 72 106 50 106S10 92 10 68C10 42 26 6 50 6Z" fill="${SKIN[k%4]}"/><path d="M72 18C84 34 90 52 90 68C90 92 72 106 50 106C42 106 34 104 28 101C66 98 82 66 72 18Z" fill="#00000016"/><path d="M20 38Q50 26 80 38L84 48Q50 36 16 48Z" fill="var(--t)"/><circle cx="39" cy="53" r="7" fill="#fff"/><circle cx="63" cy="53" r="7" fill="#fff"/><circle cx="${k%2?41:37}" cy="54" r="3.4" fill="#2b1608"/><circle cx="${k%2?65:61}" cy="54" r="3.4" fill="#2b1608"/>${FACE[k%4]}`,'0 0 100 120')}<b>${esc(pname(t,id))}${x}</b></div>`};
+ return `<div class="f ${c}" data-id="${id}" style="--w:${w};--t:var(--${'ab'[t]})">${S.fun?look(skin(),i+t*S.teams[0].players.length):svg(`<g stroke="#2b1608" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 100v16h-8M62 100v16h8M14 72Q2 66 4 52M86 72Q98 66 96 52"/></g><path d="M50 6C74 6 90 42 90 68C90 92 72 106 50 106S10 92 10 68C10 42 26 6 50 6Z" fill="${SKIN[k%4]}"/><path d="M72 18C84 34 90 52 90 68C90 92 72 106 50 106C42 106 34 104 28 101C66 98 82 66 72 18Z" fill="#00000016"/><path d="M20 38Q50 26 80 38L84 48Q50 36 16 48Z" fill="var(--t)"/><circle cx="39" cy="53" r="7" fill="#fff"/><circle cx="63" cy="53" r="7" fill="#fff"/><circle cx="${k%2?41:37}" cy="54" r="3.4" fill="#2b1608"/><circle cx="${k%2?65:61}" cy="54" r="3.4" fill="#2b1608"/>${FACE[k%4]}`,'0 0 100 120')}<b>${esc(pname(t,id))}${x}</b></div>`};
 const cd=(x,y,r,c,s='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-26" width="34" height="52" rx="5" fill="#fff" stroke="#2b1608" stroke-width="3"/>${c?`<rect x="-12" y="-21" width="24" height="42" rx="3" fill="${c}"/>`:''}${s}</g>`;
 const heart='<path d="M0 13C-18 0-10-13 0-5C10-13 18 0 0 13Z" fill="#c2185b"/>',spade='<path d="M0-13C18 0 9 11 2 6L5 13H-5L-2 6C-9 11-18 0 0-13Z" fill="#2b1608"/>';
 const ICON=[[/mario|\bkart\b/i,'<path d="M12 60 24 46H46L54 36H64L68 50 90 56V68H12Z" fill="#c2185b"/><circle cx="48" cy="26" r="13" fill="#1450b8"/><path d="M48 21H62V31H50Z" fill="#cfe4ff"/><path d="M66 48 60 38" stroke="#2b1608" stroke-width="4"/><path d="M8 44H26V50H8Z" fill="#2b1608"/><g fill="#2b1608"><circle cx="26" cy="70" r="14"/><circle cx="76" cy="70" r="14"/></g><g fill="#fff"><circle cx="26" cy="70" r="5"/><circle cx="76" cy="70" r="5"/></g>'],
@@ -414,7 +445,9 @@ function setup(){
  $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name,g.k)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="170" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
  $('past').hidden=!S.past.length;$('pastl').innerHTML=S.past.map(p=>`<li><b>${esc(p.d)}</b><span>${esc(p.n[0])} ${+p.s[0]} : ${+p.s[1]} ${esc(p.n[1])}</span></li>`).join('');
  $('anis').innerHTML=[['Spiel auslosen',GA],['Spieler auslosen',PA]].map(([h,l])=>`<div><h3>${h}</h3>${Object.entries(l).map(([k,n])=>`<div class="ar"><label><input type="checkbox" id="an-${k}" data-an="${k}" ${(S.off||[]).includes(k)?'':'checked'}>${n}</label>${calm.matches?'':`<button type="button" data-show="${k}" aria-label="${n} ansehen">Ansehen</button>`}</div>`).join('')}</div>`).join('');
- $('joker').checked=S.joker;$('early').checked=!!S.early;$('ki-'+(S.show?'show':'free')).checked=true;['modes','earlyl'].forEach(i=>$(i).hidden=!!S.show);$('joker').closest('label').hidden=!!S.show;$('showp').hidden=!S.show;note();info()}
+ $('joker').checked=S.joker;$('early').checked=!!S.early;$('fun').checked=!!S.fun;samples();$('ki-'+(S.show?'show':'free')).checked=true;['modes','earlyl'].forEach(i=>$(i).hidden=!!S.show);$('joker').closest('label').hidden=!!S.show;$('showp').hidden=!S.show;note();info()}
+let demoSk=0;
+function samples(neu){if(neu||!demoSk)demoSk=newSk();$('funs').hidden=!S.fun;$('funs').innerHTML=S.fun?[0,1,2,3,4,5].map(k=>`<div class="${k<3?'A':'B'}">${look(demoSk,k)}</div>`).join(''):''}
 function note(){$('sample').textContent=S.sample?'Die Namen sind Beispiele, einfach überschreiben.':local||live?'Gespeichert. Die Spieler bleiben, bis du sie änderst.':'Dieser Browser speichert nichts. Privaten Modus ausschalten, sonst sind die Namen nach dem Schließen weg.'}
 function gaps(){const sl=act().reduce((a,g)=>a+per(g),0);return{sl,ok:S.teams.map(t=>t.players.length&&sl%t.players.length===0)}}
 function info(){const n=act().length,{sl,ok}=gaps();
@@ -433,6 +466,7 @@ $('setup').addEventListener('input',e=>{const x=e.target,g=S.games.find(g=>g.id=
  else if(x.name==='mode')S.mode=x.value;
  else if(x.dataset.an)S.off=x.checked?(S.off||[]).filter(k=>k!==x.dataset.an):[...(S.off||[]),x.dataset.an];
  else if(x.id==='joker')S.joker=x.checked;
+ else if(x.id==='fun'){S.fun=x.checked;samples(true)}
  else if(x.id==='early')S.early=x.checked;
  else if(x.name==='kind'){kind(x.value==='show');save();setup();return $(x.id).focus()}
  else if(g){g.on=x.checked;x.closest('.gr').classList.toggle('off',!g.on)}
@@ -582,8 +616,19 @@ function eggs(){const p=pool(),r=$('arena').getBoundingClientRect(),W=r.width*.9
  for(let x=30;x<340;x+=2){const c=Math.floor((W+x*.16)/(x*1.16));if(c&&Math.ceil(p.length/c)*x*1.62+x*.3<=H)e=x}
  return `<div class="eggs" style="--e:${e}px">${p.map(g=>`<div class="egg" data-g="${g.id}" style="--s:${SH[S.games.indexOf(g)%5]};--k:${Math.min(.19,1.7/Math.max(...g.name.split(/[\s-]+/).map(w=>w.length))).toFixed(3)}">${esc(g.name)}</div>`).join('')}</div>`}
 const gc=(c='')=>{const g=game(S.cur.g);return `<div class="gc ${c}">${icon(g.name,g.k)}<div><div class="d">${esc(g.name)}</div><p>${esc(g.rule)}</p></div></div>`};
-const lines=(w,ids)=>{const C=[0,1].map(counts);return `<div class="row">${[0,1].map(t=>`<div class="side">${(ids?ids[t]:S.teams[t].players.map(p=>p.id)).map(id=>fig(t,id,w,ids?'jump':'',ids?'':` <small>${C[t][id]}×</small>`)).join('')}</div>`).join(ids?'<span class="vs d">gegen</span>':'')}</div>`};
-const fw=(k,h)=>{const r=$('arena').getBoundingClientRect(),W=r.width*.44,H=r.height*h;let w=26;for(let x=26;x<260;x+=2){const c=Math.floor(W/(x+r.width*.01));if(c&&Math.ceil(k/c)*(x*1.5+6)<=H)w=x}return w+'px'};
+const lines=(w,ids)=>{const C=[0,1].map(counts);return `<div class="row">${[0,1].map(t=>`<div class="side">${(ids?ids[t]:S.teams[t].players.map(p=>p.id)).map(id=>fig(t,id,w,ids?'jump':'',ids?'':`<small>${C[t][id]}×</small>`)).join('')}</div>`).join(ids?'<span class="vs d">gegen</span>':'')}</div>`};
+// Figurengröße so wählen, dass jeder Name ohne Umbruch auf sein Schild passt
+const pen=document.createElement('canvas').getContext('2d');
+function nameW(ids){pen.font='400 100px "Lilita One",Impact,sans-serif';return Math.max(...ids.map((l,t)=>Math.max(0,...l.map(id=>pen.measureText(pname(t,id)).width))))/100}
+function fw(ids,h,count,px,wd){const r=$('arena').getBoundingClientRect(),W=wd||(r.width*.94-r.width*.04)/2,H=px||r.height*h,gx=r.width*.01,gy=r.height*.01,k=Math.max(...ids.map(l=>l.length)),n1=nameW(ids);let best=null;
+ let top=0;
+ for(let f=13;f>=9;f--)for(let x=18;x<300;x+=2){const y=Math.max(f,x*.2),n=n1*y+13,sl=Math.max(x,n),c=Math.floor((W+gx)/(sl+gx));if(c&&Math.ceil(k/c)*(x*tall()+y*(count?2.2:1.2)+10+gy)<=H&&x+y*3>top){top=x+y*3;best=[x,sl,y]}}
+ const[x,sl,y]=best||[18,Math.min(W,n1*9+13),9];return `${x}px;--sl:${sl.toFixed(1)}px;--f:${y.toFixed(1)}px`}
+// Nach dem Aufbau den wirklich freien Platz messen und die Figuren einpassen
+function settle(ids,count){const L=$('lay'),row=L.querySelector('.row');if(!row)return;const A=AH(),o=[...L.children].filter(e=>e!==row&&getComputedStyle(e).position!=='absolute'),free=A*.95-o.reduce((a,e)=>a+e.offsetHeight,0)-A*.02*o.length-(count?4:A*.04);
+ const v=fw(ids,0,count,Math.max(60,Math.min(free,A*.62)),row.querySelector('.side').getBoundingClientRect().width-1).split(/;--\w+:/);row.querySelectorAll('.f').forEach(f=>['--w','--sl','--f'].forEach((k,i)=>f.style.setProperty(k,v[i])))}
+const allIds=()=>S.teams.map(t=>t.players.map(p=>p.id));
+document.fonts?.ready.then(()=>{if(!$('stage').hidden&&!running)view()});
 const most=()=>Math.max(...S.teams.map(t=>t.players.length));
 const NAP=HEN.replace(/<circle cx="83"[^>]*><circle cx="85"[^>]*>/,'<path d="M76 29Q83 36 90 29" fill="none" stroke="#2b1608" stroke-width="3" stroke-linecap="round"/>');
 const since=()=>{const m=Math.floor((Date.now()-S.pause)/6e4),h=Math.floor(m/60);return m<1?'Gerade eben angehalten.':`Seit ${h?h+' Std. ':''}${m%60?m%60+' Min.':''} angehalten.`.replace(' .','.')};
@@ -591,11 +636,11 @@ setInterval(()=>{const e=$('since');if(e&&S.pause)e.textContent=since()},2e4);
 function view(){const L=$('lay');
  if(S.pause){const s=score();L.innerHTML=`<div class="nap">${NAP}<b>Z</b><b>z</b><b>z</b></div><div id="say" class="d pt">Pause</div><p class="stats"><span id="since">${since()}</span> Es steht ${s[0]} zu ${s[1]}. Der Stand ist gespeichert, ihr könnt die App auch schließen und später weiterspielen.</p>`;return}
  if(S.phase==='ready')L.innerHTML=`<div id="say" class="d">${esc(status())}</div>${eggs()}`,henAt();
- else if(S.phase==='game')L.innerHTML=gc()+`<div id="say" class="d">Und wer muss ran?</div>`+lines(fw(most(),.34));
- else if(S.phase==='play')L.innerHTML=gc('sm')+lines(fw(Math.max(...S.cur.p.map(a=>a.length)),.5),S.cur.p)+`<div id="say" class="d">${esc(S.teams[(S.start+S.rounds.length)%2].name)} fängt an</div>`;
+ else if(S.phase==='game')L.innerHTML=gc()+`<div id="say" class="d">Und wer muss ran?</div>`+lines(fw(allIds(),.34,1)),settle(allIds(),1);
+ else if(S.phase==='play')L.innerHTML=gc('sm')+lines(fw(S.cur.p,.5),S.cur.p)+`<div id="say" class="d">${esc(S.teams[(S.start+S.rounds.length)%2].name)} fängt an</div>`,settle(S.cur.p);
  else if(S.phase==='end'){const s=score(),w=+(s[1]>s[0]),pt={};S.rounds.forEach(r=>r.p[r.w].forEach(id=>pt[id]=(pt[id]||0)+r.val));
   const top=Math.max(...Object.values(pt)),best=[0,1].flatMap(t=>S.teams[t].players.filter(p=>pt[p.id]===top).map(p=>p.name));
-  L.innerHTML=`<div id="say" class="d" style="background:none;color:var(--ink);font-size:clamp(28px,min(12cqh,7.5cqw),120px)">${esc(S.teams[w].name)} gewinnt!</div><div class="side" style="flex:none">${S.teams[w].players.map(p=>fig(w,p.id,fw(S.teams[w].players.length,.46),'jump')).join('')}</div><p class="stats">${s[w]} zu ${s[1-w]}. An den meisten Punkten beteiligt: ${esc(best.join(', '))} (${top}).</p>`}}
+  L.innerHTML=`<div id="say" class="d" style="background:none;color:var(--ink);font-size:clamp(28px,min(12cqh,7.5cqw),120px)">${esc(S.teams[w].name)} gewinnt!</div><div class="side" style="flex:none">${S.teams[w].players.map(p=>fig(w,p.id,fw(allIds().map((l,t)=>t===w?l:[]),.46),'jump')).join('')}</div><p class="stats">${s[w]} zu ${s[1-w]}. An den meisten Punkten beteiligt: ${esc(best.join(', '))} (${top}).</p>`}}
 function henAt(){const e=document.querySelector('.egg');if(!e)return;const h=document.createElement('div');h.id='hen';$('lay').append(h);h.innerHTML=HEN;const w=e.offsetWidth*.62;h.style.width=w+'px';to(h,on(e,h));return h}
 // Position, bei der "el" oben auf "e" sitzt
 function on(e,el){const a=$('arena').getBoundingClientRect(),r=e.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;return[r.left-a.left+(r.width-w)/2,r.top-a.top-h*.9]}
@@ -695,9 +740,9 @@ const PIE=svg('<path d="M8 50H92L82 74Q80 80 72 80H28Q20 80 18 74Z" fill="#c98d5
 const CREAM='<path d="M14 34Q8 18 26 20Q34 4 50 12Q68 2 76 18Q94 18 88 36Q98 52 84 60Q84 78 72 72Q66 90 58 74Q44 84 38 70Q22 78 22 60Q4 52 14 34Z" fill="#fff"/><path d="M22 60Q22 78 38 70Q44 84 58 74Q66 90 72 72Q84 78 84 60Q74 68 66 62Q54 72 44 62Q32 68 22 60Z" fill="#eadfd0"/><circle cx="38" cy="40" r="4" fill="#2b1608"/><circle cx="64" cy="40" r="4" fill="#2b1608"/><circle cx="50" cy="14" r="7" fill="#d4212f"/>';
 const UFO=t=>svg(`<path class="beam" d="M34 44H86L118 190H2Z" fill="#fffbd0" opacity="0"/><path d="M34 28Q36 2 60 2Q84 2 86 28Z" fill="#cfe9ff"/><ellipse cx="60" cy="22" rx="12" ry="13" fill="#7bc043"/><ellipse cx="55" cy="20" rx="3" ry="4.5" fill="#2b1608"/><ellipse cx="65" cy="20" rx="3" ry="4.5" fill="#2b1608"/><ellipse cx="60" cy="38" rx="58" ry="15" fill="var(--${'ab'[t]})"/><path d="M6 42Q60 66 114 42Q104 53 60 53Q16 53 6 42Z" fill="#0003"/><g fill="#ffcf33"><circle cx="22" cy="38" r="4"/><circle cx="41" cy="43" r="4"/><circle cx="60" cy="45" r="4"/><circle cx="79" cy="43" r="4"/><circle cx="98" cy="38" r="4"/></g>`,'0 0 120 56');
 const BALL=svg(`<path d="M50-900V8" stroke="#2b1608" stroke-width="3"/><circle cx="50" cy="50" r="42" fill="#b9b4c8"/><g fill="none" stroke="#6f6a85" stroke-width="2"><path d="M8 50H92M14 28H86M14 72H86M50 8V92"/><ellipse cx="50" cy="50" rx="22" ry="42"/></g><g fill="#fff"><rect x="32" y="31" width="13" height="16"/><rect x="53" y="53" width="15" height="16"/></g><rect x="53" y="31" width="13" height="16" fill="#ff8ab8"/><rect x="32" y="53" width="13" height="16" fill="#8db8ff"/>`);
-function cast(txt){const L=$('lay');L.innerHTML=gc('sm')+`<div id="say" class="d">${txt}</div>`+lines(fw(most(),.46));
+function cast(txt){const L=$('lay');L.innerHTML=gc('sm')+`<div id="say" class="d">${txt}</div>`+lines(fw(allIds(),.46,1));settle(allIds(),1);
  const T=[0,1].map(k=>[...L.querySelectorAll('.side')[k].children]);
- return{L,T,W:T[0][0].offsetWidth,n:S.cur.p[0].length,
+ return{L,T,W:T[0][0].querySelector('svg').getBoundingClientRect().width,n:S.cur.p[0].length,
   goal:k=>[0,1].map(x=>T[x].find(f=>f.dataset.id===S.cur.p[x][k])),
   free:k=>[0,1].map(x=>T[x].filter(f=>!S.cur.p[x].slice(0,k).includes(f.dataset.id))),
   out:[0,1].map(x=>T[x].filter(f=>!S.cur.p[x].includes(f.dataset.id)))}}
@@ -745,7 +790,7 @@ async falle(t){const c=cast('Bitte nicht bewegen.'),stay=c.goal(0),o=[];const q=
  const rest=c.T.flat().filter(f=>!f._weg);say(rest.length>2?'Die sind noch da.':'Übrig bleiben die zwei.');cheer(rest);await wait(1500,t)},
 
 async torte(t){const c=cast('Vorsicht, Torte!'),{W}=c,w=W*.75;await wait(700,t);
- const face=f=>{const b=box(f);return[b.x+b.w/2-w/2,b.y+W*.28]};
+ const face=f=>{const b=box(f);return[b.x+b.w/2-w/2,b.y+W*(S.fun?.5:.28)]};
  const fly=(x,f,past,d)=>{const m=mk(PIE,w,AW()/2-w/2,AH()+w,4),a=m._p,b=face(f);if(past)b[1]-=W*.55;const e=past?[b[0]+(x?1:-1)*W*3,b[1]-AH()*.5]:b,T=(p,r,s)=>`translate(${p[0]}px,${p[1]}px) rotate(${r}deg) scale(${s})`;
   an(m,past?[{transform:T(a,0,1.6)},{transform:T(b,300,1),offset:.55},{transform:T(e,620,.7)}]:[{transform:T(a,0,1.7)},{transform:T(b,360,1)}],{duration:d,easing:past?'linear':'ease-in'});tone(300,900,d/1000*.6,'sine',.07);return m};
  for(let k=0;k<c.n;k++){const goal=c.goal(k),free=c.free(k),miss=k?0:2;
@@ -759,7 +804,7 @@ async torte(t){const c=cast('Vorsicht, Torte!'),{W}=c,w=W*.75;await wait(700,t);
 let demo=null;
 async function preview(id){if(demo)return;if($('start').disabled)return ask('Noch nicht möglich','Für die Vorschau braucht jedes Team mindestens einen Spieler, und ein Spiel muss angehakt sein.','Alles klar',()=>{},true);
  const y=scrollY,isG=id in GA;demo=S;const d=S=JSON.parse(JSON.stringify(S));Object.assign(S,{pause:null,rounds:[],jk:null,phase:isG?'game':'play'});
- const g=some(id==='rad'?pool().slice(0,24):pool());S.cur={g:g.id,an:id,ap:id,p:null};
+ const g=some(id==='rad'?pool().slice(0,24):pool());S.cur={g:g.id,an:id,ap:id,p:null,sk:newSk()};
  if(!isG){const n=id==='falle'?Math.max(1,Math.min(per(g),most()-1)):per(g);S.cur.p=[pick(0,n),pick(1,n)]}
  $('setup').hidden=true;$('stage').hidden=false;tok++;fast=false;board();await play(isG?aniGame:aniPlayers);
  if(S===d){S=demo;demo=null;show(null,true);scrollTo(0,y)}else demo=null}
@@ -791,16 +836,16 @@ function act2(a){const old=S,o=c=>{S={...S,...c};save();show(old)};
  if(a==='pause')return o({pause:Date.now()});
  if(a==='resume'){boing();return o({pause:null})}
  if(S.pause)return;
- if(a==='game'){const P=pool(),x=choose(GA,S.lg,P.length>24?['rad']:[]);o({phase:'game',lg:x,cur:{g:some(P).id,p:null,an:x}})}
+ if(a==='game'){const P=pool(),x=choose(GA,S.lg,P.length>24?['rad']:[]);o({phase:'game',lg:x,cur:{g:some(P).id,p:null,an:x,sk:newSk()}})}
  if(a==='regame')o({phase:'ready',cur:null});
- if(a==='players'){const n=per(game(S.cur.g)),x=choose(PA,S.lp,n>=most()?['falle']:[]);o({phase:'play',lp:x,cur:{...S.cur,ap:x,p:[pick(0,n),pick(1,n)]}})}
+ if(a==='players'){const n=per(game(S.cur.g)),x=choose(PA,S.lp,n>=most()?['falle']:[]);o({phase:'play',lp:x,cur:{...S.cur,ap:x,sk:S.phase==='play'||!S.cur.sk?newSk():S.cur.sk,p:[pick(0,n),pick(1,n)]}})}
  if(a[0]==='j')o({jk:+a[2]});if(a==='nojk')o({jk:null});
- if(/^w\d/.test(a)&&S.phase==='play'){const rounds=[...S.rounds,{g:S.cur.g,p:S.cur.p,w:+a[1],val:val(),jk:S.jk}],s=rounds.reduce((x,r)=>(x[r.w]+=r.val,x),[0,0]);
+ if(/^w\d/.test(a)&&S.phase==='play'){const rounds=[...S.rounds,{g:S.cur.g,p:S.cur.p,sk:S.cur.sk||1,w:+a[1],val:val(),jk:S.jk}],s=rounds.reduce((x,r)=>(x[r.w]+=r.val,x),[0,0]);
   const b4=S;S={...S,rounds,jk:null};const done=S.early&&s[0]!==s[1]&&Math.abs(s[0]-s[1])>open(rounds.length,+(s[0]>s[1]));S=b4;
   const end=done||rounds.length>=act().length&&s[0]!==s[1];
   o({rounds,cur:null,jk:null,phase:end?'end':'ready',past:end?[{d:new Date().toLocaleDateString('de-DE'),n:S.teams.map(t=>t.name),s},...S.past].slice(0,30):S.past})}
  if(a==='undo'){if(S.phase==='play')o({phase:'game',cur:{...S.cur,p:null}});else if(S.phase==='game')o({phase:'ready',cur:null});
-  else if(S.rounds.length){const r=S.rounds.at(-1);o({rounds:S.rounds.slice(0,-1),cur:{g:r.g,p:r.p},jk:r.jk,phase:'play',past:S.phase==='end'?S.past.slice(1):S.past})}}
+  else if(S.rounds.length){const r=S.rounds.at(-1);o({rounds:S.rounds.slice(0,-1),cur:{g:r.g,p:r.p,sk:r.sk||1},jk:r.jk,phase:'play',past:S.phase==='end'?S.past.slice(1):S.past})}}
  if(a==='again')o({phase:'setup',rounds:[],cur:null,jk:null});
  if(a==='quit'){const f=()=>o({phase:'setup',rounds:[],cur:null,jk:null});S.rounds.length?ask('Olympiade abbrechen?','Der Punktestand geht verloren. Teams und Spiele bleiben gespeichert.','Abbrechen und zu den Einstellungen',f):f()}}
 $('dn').textContent='Doch nicht';
