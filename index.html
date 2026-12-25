@@ -61,6 +61,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .bars{display:flex;align-items:flex-end;gap:3px;height:76px;margin-top:auto}
 .bars i{flex:1;background:var(--track);border-radius:4px 4px 0 0;color:#fff;font:800 13px/1 Figtree;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;min-height:18px}
 .opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:16px;margin-top:14px;cursor:pointer}
+#tl0{display:block;max-width:560px;margin:0 0 30px}#tl0 b{display:block;font-size:18px;margin-bottom:8px}#tl0 input{height:52px;font-size:20px}
 #kind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 34px}#th{margin-bottom:12px}@media(max-width:620px){#kind{grid-template-columns:minmax(0,1fr)}}
 #upd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:14px 18px;margin-top:16px}#ver{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:38px}
 #mat{margin:0 0 38px}#matl{list-style:none;margin:10px 0 0;padding:0;columns:2 300px;column-gap:32px}#matl li{break-inside:avoid;padding:6px 0;border-top:2px solid var(--deep)}
@@ -90,6 +91,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
     <claude-share></claude-share></div>
     <div id="hero"></div>
   </header>
+  <label id="tl0" for="title"><b>Name der Olympiade</b><input type="text" id="title" maxlength="40" placeholder="Zum Beispiel: Silvester-Olympiade" autocomplete="off"></label>
   <h2>Modus</h2>
   <div id="kind">
    <label class="mo"><b><input type="radio" name="kind" id="ki-free" value="free">Freie Olympiade</b><span>Anzahl der Spiele, Punkte und Joker legst du selbst fest.</span></label>
@@ -126,6 +128,8 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 
 <style>
 #stage{height:100%;min-height:360px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden}
+#stage.tt{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}#stage.tt #board{--top:0px}
+#ttl{background:#fff;text-align:center;font-size:clamp(17px,min(3.4vw,4.6vh),46px);padding:calc(clamp(3px,.8vh,10px) + var(--top)) max(12px,env(safe-area-inset-right,0px)) clamp(3px,.8vh,10px) max(12px,env(safe-area-inset-left,0px));overflow-wrap:anywhere}
 #board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);color:#fff}
 .sc{background:var(--t);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(clamp(4px,1.2vh,14px) + var(--top)) max(clamp(10px,2.5vw,40px),env(safe-area-inset-right,0px)) clamp(4px,1.2vh,14px) max(clamp(10px,2.5vw,40px),env(safe-area-inset-left,0px))}
 .sc.B{flex-direction:row-reverse;text-align:right}
@@ -194,6 +198,7 @@ dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{dis
 @media(max-height:480px){#ctl{padding:4px 6px;gap:4px}#ctl button,#ctl button.main{padding:6px 9px;font-size:15px}#tl{padding-bottom:3px}#tl span{padding:1px}}
 </style>
 <main id="stage" hidden>
+  <h1 id="ttl" hidden></h1>
   <div id="board">
     <div class="sc A"><span class="n d" id="n0"></span><span class="p d" id="p0"></span></div>
     <div id="mid"></div>
@@ -232,7 +237,7 @@ dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{dis
 
 <script>
 {
-const VERSION='1.9.0'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
+const VERSION='1.10.0'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.floor(Math.random()*n),uid=()=>Math.random().toString(36).slice(2,9);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -468,9 +473,9 @@ const MODES=[['up','Steigend','Jedes Spiel zählt einen Punkt mehr als das vorig
 function setup(){
  $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team ${'AB'[i]}"><input type="text" class="tn" id="tn${i}" data-t="${i}" aria-label="Name Team ${i+1}" maxlength="24" value="${esc(t.name)}">${t.players.map((p,k)=>`<div class="pl"><input type="text" id="p-${p.id}" data-t="${i}" data-p="${p.id}" aria-label="Spieler ${k+1}" maxlength="16" value="${esc(p.name)}"><button type="button" data-delp="${p.id}" data-t="${i}" aria-label="${esc(p.name)} entfernen">✕</button></div>`).join('')}<button type="button" class="add" data-addp="${i}">Spieler hinzufügen</button></div>`).join('');
  $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name,g.k)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="170" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><button type="button" class="fx" data-fix aria-pressed="${!!g.fix}" title="Auf jeden Fall dabei" aria-label="${esc(g.name)} auf jeden Fall dabei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15 9l7 .8-5.200 4.800 1.500 7L12 18l-6.300 3.600 1.500-7L2 9.800 9 9Z"/></svg></button><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
- $('past').hidden=!S.past.length;$('pastl').innerHTML=S.past.map(p=>`<li><b>${esc(p.d)}</b><span>${esc(p.n[0])} ${+p.s[0]} : ${+p.s[1]} ${esc(p.n[1])}</span></li>`).join('');
+ $('past').hidden=!S.past.length;$('pastl').innerHTML=S.past.map(p=>`<li><b>${p.t?esc(p.t)+', ':''}${esc(p.d)}</b><span>${esc(p.n[0])} ${+p.s[0]} : ${+p.s[1]} ${esc(p.n[1])}</span></li>`).join('');
  $('anis').innerHTML=[['Spiel auslosen',GA],['Spieler auslosen',PA]].map(([h,l])=>`<div><h3>${h}</h3>${Object.entries(l).map(([k,n])=>`<div class="ar"><label><input type="checkbox" id="an-${k}" data-an="${k}" ${(S.off||[]).includes(k)?'':'checked'}>${n}</label>${calm.matches?'':`<button type="button" data-show="${k}" aria-label="${n} ansehen">Ansehen</button>`}</div>`).join('')}</div>`).join('');
- $('joker').checked=S.joker;$('early').checked=!!S.early;$('fun').checked=!!S.fun;$('packc').checked=!!S.pack;samples();$('ki-'+(S.show?'show':'free')).checked=true;['modes','earlyl'].forEach(i=>$(i).hidden=!!S.show);$('joker').closest('label').hidden=!!S.show;$('showp').hidden=!S.show;note();info()}
+ $('joker').checked=S.joker;$('title').value=S.title||'';$('early').checked=!!S.early;$('fun').checked=!!S.fun;$('packc').checked=!!S.pack;samples();$('ki-'+(S.show?'show':'free')).checked=true;['modes','earlyl'].forEach(i=>$(i).hidden=!!S.show);$('joker').closest('label').hidden=!!S.show;$('showp').hidden=!S.show;note();info()}
 let demoSk=0;
 function samples(neu){if(neu||!demoSk)demoSk=newSk();$('packs').hidden=!S.pack;$('packs').innerHTML=S.pack?Object.keys(PACKS).filter(k=>k!=='ei').map((k,i)=>`<div>${art(k,PCOL[i%5])}</div>`).join(''):'';$('funs').hidden=!S.fun;$('funs').innerHTML=S.fun?[0,1,2,3,4,5].map(k=>`<div class="${k<3?'A':'B'}">${look(demoSk,k)}</div>`).join(''):''}
 function note(){$('sample').textContent=S.sample?'Die Namen sind Beispiele, einfach überschreiben.':local||live?'Gespeichert. Die Spieler bleiben, bis du sie änderst.':'Dieser Browser speichert nichts. Privaten Modus ausschalten, sonst sind die Namen nach dem Schließen weg.'}
@@ -491,6 +496,7 @@ $('setup').addEventListener('input',e=>{const x=e.target,g=S.games.find(g=>g.id=
  else if(x.classList.contains('ru'))g.rule=x.value;
  else if(x.name==='mode')S.mode=x.value;
  else if(x.dataset.an)S.off=x.checked?(S.off||[]).filter(k=>k!==x.dataset.an):[...(S.off||[]),x.dataset.an];
+ else if(x.id==='title')S.title=x.value;
  else if(x.id==='joker')S.joker=x.checked;
  else if(x.id==='packc'){S.pack=x.checked;samples()}
  else if(x.id==='fun'){S.fun=x.checked;samples(true)}
@@ -637,7 +643,8 @@ function show(old,first){
  if(old&&!first&&old.phase==='play'&&S.rounds.length>old.rounds.length){const w=S.rounds.at(-1).w;fan();if(mv){an($('p'+w),[{transform:'scale(1)'},{transform:'scale(1.6) rotate(-6deg)'},{transform:'scale(1)'}],{duration:700});confetti(S.phase==='end'?90:36,w)}}}
 async function play(f){const t=tok;running=true;ctl();try{await f(t)}catch(e){if(e!=='x'){console.error(e)}if(t!==tok)return}if(t!==tok)return;running=false;fast=false;view();ctl()}
 
-function board(){const s=score(),n=act().length,i=S.rounds.length;
+const title=()=>(S.title||'').trim();
+function board(){$('ttl').textContent=title();$('ttl').hidden=!title();$('stage').classList.toggle('tt',!!title());const s=score(),n=act().length,i=S.rounds.length;
  [0,1].forEach(t=>{$('n'+t).textContent=S.teams[t].name;$('p'+t).textContent=s[t]});
  $('mid').innerHTML=S.phase==='end'?`<span class="d">Ende</span>nach ${i} Spielen`:`<span>${i>=n?'Stechen':`Spiel ${i+1} von ${n}`}</span><span class="d">${pts(val())}</span>${S.jk!=null?'<span>Joker, zählt doppelt</span>':''}`;
  $('tl').innerHTML=[...Array(Math.max(n,i+(S.phase==='end'?0:1)))].map((_,k)=>{const r=S.rounds[k];return r?`<span class="${'AB'[r.w]}">${r.val}<small>${esc(game(r.g).name)}</small></span>`:`<span ${k===i&&S.phase!=='end'?'class="now"':''}>${k===i?val():base(k)}<small>${k===i&&S.cur?.g&&!running&&S.phase==='play'?esc(game(S.cur.g).name):'?'}</small></span>`}).join('')}
@@ -904,7 +911,7 @@ function act2(a){const old=S,o=c=>{S={...S,...c};save();show(old)};
  if(/^w\d/.test(a)&&S.phase==='play'){const rounds=[...S.rounds,{g:S.cur.g,p:S.cur.p,sk:S.cur.sk||1,w:+a[1],val:val(),jk:S.jk}],s=rounds.reduce((x,r)=>(x[r.w]+=r.val,x),[0,0]);
   const b4=S;S={...S,rounds,jk:null};const done=S.early&&s[0]!==s[1]&&Math.abs(s[0]-s[1])>open(rounds.length,+(s[0]>s[1]));S=b4;
   const end=done||rounds.length>=act().length&&s[0]!==s[1];
-  o({rounds,cur:null,jk:null,phase:end?'end':'ready',past:end?[{d:new Date().toLocaleDateString('de-DE'),n:S.teams.map(t=>t.name),s},...S.past].slice(0,30):S.past})}
+  o({rounds,cur:null,jk:null,phase:end?'end':'ready',past:end?[{t:title(),d:new Date().toLocaleDateString('de-DE'),n:S.teams.map(t=>t.name),s},...S.past].slice(0,30):S.past})}
  if(a==='undo'){if(S.phase==='play')o({phase:'game',cur:{...S.cur,p:null}});else if(S.phase==='game')o({phase:'ready',cur:null});
   else if(S.rounds.length){const r=S.rounds.at(-1);o({rounds:S.rounds.slice(0,-1),cur:{g:r.g,p:r.p,sk:r.sk||1},jk:r.jk,phase:'play',past:S.phase==='end'?S.past.slice(1):S.past})}}
  if(a==='again')o({phase:'setup',rounds:[],cur:null,jk:null});
