@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spiele-Olympiade</title>
-<meta name="claude:search" content="Partyspiel-App für eine Spiele-Olympiade mit zwei Teams. Man trägt Spieler und Spiele ein, lost beides live am Fernseher aus und vergibt Punkte. Ein Huhn hüpft über Eier und wählt das Spiel, ein Marshmallow hüpft über Köpfe und wählt die Spieler. Gelbe Arena mit Anzeigetafel, Turnierplaner, Game Night Scoreboard.">
+<meta name="claude:search" content="Partyspiel-App für eine Spiele-Olympiade mit zwei Teams. Man trägt Spieler ein, wählt eigene Spiele oder lässt sich welche aus über 50 Hausspielen vorschlagen, lost beides live am Fernseher aus und vergibt Punkte. Ein Huhn hüpft über Eier und wählt das Spiel, ein Marshmallow hüpft über Köpfe und wählt die Spieler. Gelbe Arena mit Anzeigetafel, Turnierplaner, Game Night Scoreboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
 <style>
 /* Dotter-Gelb als Bühne, Himbeer und Blau als Teamfarben, Tartanbahn als Boden */
@@ -59,6 +59,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .bars{display:flex;align-items:flex-end;gap:3px;height:76px;margin-top:auto}
 .bars i{flex:1;background:var(--track);border-radius:4px 4px 0 0;color:#fff;font:800 13px/1 Figtree;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;min-height:18px}
 .opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:16px;margin-top:14px;cursor:pointer}
+#mat{margin:0 0 38px}#matl{list-style:none;margin:10px 0 0;padding:0;columns:2 300px;column-gap:32px}#matl li{break-inside:avoid;padding:6px 0;border-top:2px solid var(--deep)}
 #past{margin-top:36px}#past ol{list-style:none;margin:10px 0 0;padding:0}
 #past li{padding:9px 0;border-top:2px solid var(--deep);display:flex;flex-wrap:wrap;gap:4px 18px}
 #go{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:12px max(16px,3vw) max(12px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:5}
@@ -73,16 +74,17 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 <main id="setup" hidden>
   <header>
     <div><h1>Spiele-Olympiade</h1>
-    <p>Teams und Spiele eintragen, Handy oder Laptop mit dem Fernseher verbinden, starten. Alles bleibt fürs nächste Mal gespeichert.</p>
+    <p>Teams eintragen, Spiele auswählen oder auslosen, Handy oder Laptop mit dem Fernseher verbinden, starten. Alles bleibt fürs nächste Mal gespeichert.</p>
     <claude-share></claude-share></div>
     <div id="hero"></div>
   </header>
   <section id="teams" aria-label="Teams"></section>
   <div class="bar"><button id="mix" type="button">Spieler neu auf die Teams verteilen</button><span id="sample">Die Namen sind Beispiele, einfach überschreiben.</span></div>
 
-  <div class="gh"><h2>Spiele</h2><p id="gcount"></p></div>
+  <div class="gh"><div><h2>Spiele</h2><p id="gcount"></p></div><button id="ideas" class="main" type="button">Spiele zufällig vorschlagen</button></div>
   <section id="games" aria-label="Spiele"></section>
   <div class="bar"><button id="addg" type="button">Spiel hinzufügen</button><p id="fair"></p><button id="even" type="button">Einsätze ausgleichen</button></div>
+  <section id="mat" hidden><h2>Material für heute</h2><ul id="matl"></ul></section>
 
   <h2>Punkte</h2>
   <div id="modes"></div>
@@ -152,6 +154,22 @@ dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{dis
   <div id="ctl"></div>
   <div id="tl"></div>
 </main>
+<style>
+#idlg{width:min(760px,94vw);max-width:none;height:min(860px,92dvh);padding:0;overflow:hidden}
+#idlg[open]{display:flex;flex-direction:column}
+#idlg>*{padding:14px clamp(14px,3vw,24px)}
+#idlg header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--bg)}
+#idlg h2{flex:1 1 100%;font-size:28px;display:flex;justify-content:space-between;align-items:center}
+#idlg h2 button{width:44px;padding:0}
+#idlg .st button{border-color:var(--ink)}
+#il{flex:1;overflow-y:auto;display:block;padding-block:0!important}
+.id{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px!important;align-items:center;padding:12px 0;border-bottom:1px solid #eee2c0}
+.id svg{width:52px;display:block}.id b{font-size:18px}.id p{margin:0;line-height:1.4}.id small{font-size:14px;color:#6b4a33}
+#idlg footer{display:flex;flex-wrap:wrap;gap:10px;background:var(--ink)}
+#idlg footer button{flex:1 1 200px}#idlg footer .main{background:var(--bg);color:var(--ink)}
+@media(max-width:520px){.id{grid-template-columns:44px minmax(0,1fr)}.id svg{width:44px}.id button{grid-column:2;justify-self:start}}
+</style>
+<dialog id="idlg" aria-labelledby="ih"><header><h2 id="ih">Zufällige Spiele<button type="button" data-i="close" aria-label="Schließen">✕</button></h2><div class="st"><button type="button" data-i="less" aria-label="weniger Spiele">−</button><span id="in"></span><button type="button" data-i="more" aria-label="mehr Spiele">+</button></div><button type="button" data-i="all">Alle neu auslosen</button></header><div id="il"></div><footer><button type="button" class="main" data-i="only">Nur diese spielen</button><button type="button" data-i="add">Zu meinen Spielen dazu</button></footer></dialog>
 <dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><div><button class="main" id="dy" type="button"></button><button id="dn" type="button">Abbrechen</button></div></dialog>
 
 <script>
@@ -159,6 +177,7 @@ dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{dis
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.floor(Math.random()*n),uid=()=>Math.random().toString(36).slice(2,9);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const some=a=>a[rnd(a.length)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- Startwerte ---------- */
@@ -179,6 +198,78 @@ const P=name=>({id:uid(),name});
 const fresh=()=>({v:1,rev:0,phase:'setup',sample:true,mode:'up',joker:true,start:0,jk:null,cur:null,rounds:[],past:[],games:stdGames(),
  teams:[{name:'Team Himbeere',players:['Anna','Ben','Carla'].map(P)},{name:'Team Blau',players:['David','Eva','Finn'].map(P)}]});
 let S=fresh();
+
+/* ---------- Spielevorrat für die Zufallsauswahl ----------
+   Name | Spieler pro Team | höchstens | Art | Regel | Material
+   Art: g Geschick, w Werfen, k Kopf, s Schätzen, t Tempo */
+const IDEAS=`Becherpyramide|1|2|t|Pyramide aus 10 Bechern aufbauen und wieder ineinanderstapeln. Wer zuerst 3 Durchgänge gewinnt.|20 Plastikbecher
+Kartenhaus|1|2|g|5 Minuten Zeit. Das höchste Kartenhaus, das am Ende noch steht, gewinnt.|2 Kartenspiele
+Münzen ins Glas|1|3|w|Münzen auf den Tisch prellen, sie müssen ins Glas springen. Wer zuerst 5 Treffer hat.|Glas, 10 Münzen
+Kronkorken schnipsen|1|3|w|Vom Tischanfang Richtung Kante schnipsen, 5 Versuche. Der Korken am nächsten zur Kante zählt.|10 Kronkorken, langer Tisch
+Tischtennisball in Becher|2|4|w|6 Becher pro Seite, abwechselnd werfen. Getroffene Becher kommen weg. Wer zuerst alle abgeräumt hat.|12 Becher, 2 Tischtennisbälle
+Papierflieger|1|3|w|Jeder faltet einen Flieger und hat 3 Würfe. Der weiteste Flug gewinnt.|Papier, Maßband
+Flaschenwurf|1|3|w|Halb volle Plastikflasche werfen, sie muss aufrecht landen. Wer zuerst 5-mal steht.|2 kleine Plastikflaschen
+Socken in den Korb|2|4|w|Jeder hat 5 Wurf aus 4 Metern. Die meisten Treffer im Team gewinnen.|10 Sockenpaare, Wäschekorb
+Teebeutel-Weitwurf|1|3|w|Den Teebeutel am Faden schwingen und loslassen. Der beste von 3 Versuchen zählt.|Trockene Teebeutel, Maßband
+Karten in den Hut|1|3|w|20 Spielkarten aus 2 Metern in den Hut werfen. Die meisten Treffer gewinnen.|Kartenspiel, Hut oder Schüssel
+Bierdeckel-Boule|2|3|w|Wer legt seine Deckel am nächsten an den Zieldeckel? Gewertet wie beim Boule, bis 7 Punkte.|13 Bierdeckel in 2 Farben
+Klopapier-Kegeln|1|3|w|10 leere Rollen aufstellen, mit einem Sockenball kegeln. Jeder hat 3 Durchgänge.|10 leere Klorollen, Sockenball
+Luftballon hochhalten|2|3|g|Der Ballon darf den Boden nicht berühren, Hände sind verboten. Das Team mit der längeren Zeit gewinnt.|2 Luftballons, Stoppuhr
+Watte pusten|1|2|g|Wattebausch über den Tisch ins gegnerische Tor pusten. Hände auf den Rücken, bis 5 Tore.|Wattebausch, Tisch
+Strohhalm-Transport|1|3|t|Erbsen mit dem Strohhalm ansaugen und in die Schüssel tragen. Wer in 2 Minuten mehr schafft.|Strohhalme, trockene Erbsen, 4 Schüsseln
+Stäbchen-Rennen|1|3|t|Mit Essstäbchen Nudeln von Schüssel zu Schüssel heben. Nach 2 Minuten wird gezählt.|Essstäbchen, kurze Nudeln, 4 Schüsseln
+Eierlauf|1|3|t|Mit Ei auf dem Löffel einmal um den Tisch und zurück. Fällt es, zurück zum Start.|2 gekochte Eier, 2 Löffel
+Mumie wickeln|2|3|t|Einer wird mit einer ganzen Rolle Klopapier eingewickelt. Die Rolle, die zuerst leer ist, gewinnt.|2 Rollen Klopapier
+Keks vom Gesicht|1|3|g|Keks auf die Stirn legen und ohne Hände in den Mund befördern. Wer zuerst 2 schafft.|Flache Kekse
+Würfelturm|1|3|g|Abwechselnd einen Würfel auf den gemeinsamen Turm legen. Bei wem er fällt, der verliert. Best of 5.|10 Würfel
+Turmbau aus Nudeln|2|4|g|10 Minuten für den höchsten Turm aus Spaghetti und Marshmallows. Er muss 10 Sekunden frei stehen.|Spaghetti, Marshmallows, Zollstock
+Büroklammer-Kette|1|3|t|Wer hat nach 2 Minuten die längste Kette aus Büroklammern?|100 Büroklammern
+Nadel und Faden|1|2|t|Wer hat zuerst 5 Nadeln eingefädelt?|10 Nadeln, Garn
+Krawatte binden|1|2|t|Wer trägt zuerst einen ordentlichen Krawattenknoten? Best of 3.|2 Krawatten
+Blind schmecken|1|3|k|Augen zu, 8 Lebensmittel probieren. Die meisten richtigen gewinnen. Vorher nach Allergien fragen.|8 Lebensmittel, Löffel, Schal
+Fühlkiste|1|3|k|10 Gegenstände nur mit den Händen ertasten. Die meisten richtigen gewinnen.|Karton oder Beutel, 10 Gegenstände
+Geräusche raten|2|4|k|Einer macht hinter der Tür Geräusche mit Sachen aus dem Haushalt. Wer zuerst 5 erkennt.|Gegenstände aus der Küche
+Lieder erkennen|2|4|k|Das Lied läuft an, wer es zuerst nennt, bekommt den Punkt. Bis 7 Punkte.|Handy mit Musik
+Lieder summen|2|4|k|Einer summt, das Team rät. Wie viele Lieder schafft ihr in 90 Sekunden?|Zettel mit Liedtiteln, Stoppuhr
+Pantomime|2|4|k|Einer spielt ohne Worte vor, das Team rät. Die meisten Begriffe in 90 Sekunden gewinnen.|Zettel mit Begriffen, Stoppuhr
+Blind zeichnen|2|4|k|Einer zeichnet mit geschlossenen Augen, das Team rät. Wer mehr von 5 Begriffen erkennt.|Papier, Stifte, Schal
+Rückenmalen|2|2|k|Mit dem Finger ein Bild auf den Rücken malen, der Partner zeichnet es. Die anderen stimmen ab.|Papier, Stifte
+Stadt, Land, Fluss|1|3|k|5 Runden mit 5 Spalten. Die höchste Punktzahl gewinnt.|Papier, Stifte, Stoppuhr
+Wörterkette|1|3|k|Zusammengesetzte Wörter: Haustür, Türschloss, Schlossgarten. Wer 5 Sekunden stockt, verliert. Best of 5.|Nichts
+Hauptstädte|1|3|k|Ein Unbeteiligter nennt Länder. Wer zuerst die Hauptstadt ruft, punktet. Bis 7 Punkte.|Liste mit Ländern
+Alphabet rückwärts|1|2|k|Von Z bis A aufsagen, die Zeit läuft. Jeder Fehler kostet 3 Sekunden.|Stoppuhr
+Kopfrechnen|1|2|k|Ein Unbeteiligter stellt Aufgaben. Wer zuerst richtig antwortet, punktet. Bis 7 Punkte.|Handy mit Taschenrechner
+Wer lügt?|1|3|k|Jeder erzählt 3 Dinge über sich, eins davon ist gelogen. Wer die Lüge der anderen findet, punktet.|Nichts
+Wo fehlt was?|1|3|k|20 Dinge auf dem Tisch ansehen, umdrehen, eins verschwindet. Wer es zuerst merkt. Bis 5 Punkte.|20 kleine Gegenstände, Tuch
+Merkkette|1|3|k|Ich packe meinen Koffer. Wer etwas vergisst, scheidet aus. Best of 3.|Nichts
+Streichholz-Rätsel|2|3|k|Beide Teams bekommen dieselben 3 Rätsel. Wer zuerst alle gelöst hat, gewinnt.|Streichhölzer, 3 Rätsel aus dem Internet
+Puzzle-Duell|2|3|t|Zwei Puzzles mit gleicher Teilezahl. Welches Team ist zuerst fertig?|2 Puzzles mit etwa 50 Teilen
+Minute schätzen|1|3|s|Augen zu und nach genau 60 Sekunden aufstehen. Wer näher dran ist, punktet. Best of 3.|Stoppuhr
+Gewicht schätzen|2|4|s|5 Dinge aus der Küche in die Hand nehmen und schätzen. Wer näher dran ist, punktet.|Küchenwaage, 5 Gegenstände
+Wie viele sind im Glas?|2|4|s|Drei Gläser, dreimal schätzen. Wer näher dran ist, punktet.|3 Gläser, Nudeln, Bohnen oder Bonbons
+Längen schneiden|1|2|s|Ohne Maßband 1 Meter Schnur abschneiden, danach 30 cm und 2,50 m. Wer näher dran ist, punktet.|Schnur, Schere, Maßband
+100 Gramm abschneiden|1|2|s|Vom Brot oder Apfel genau 100 Gramm abschneiden. Der kleinere Abstand gewinnt.|Brot oder Äpfel, Messer, Küchenwaage
+Preise schätzen|2|4|s|10 Dinge aus dem Haushalt, was haben sie gekostet? Wer näher dran ist, punktet.|10 Gegenstände, Kassenzettel oder Handy
+Wasser einschenken|1|3|s|Ohne Skala genau 300 ml ins Glas gießen. Wer näher dran ist, punktet. Best of 3.|Krug, 2 Gläser, Messbecher
+Geburtsjahre|2|4|s|10 bekannte Personen, in welchem Jahr sind sie geboren? Wer näher dran ist, punktet.|Handy
+Wandsitzen|1|3|t|Mit dem Rücken an der Wand sitzen, ohne Stuhl. Wer länger durchhält, gewinnt.|Freie Wand
+Einbeinstand|1|3|g|Auf einem Bein stehen, Augen zu. Wer länger steht, gewinnt. Best of 3.|Stoppuhr
+Armdrücken|1|3|t|Best of 3, der Arm wechselt nach jeder Runde.|Tisch, 2 Stühle
+Flüsterpost mit Kopfhörern|2|4|k|Der Rater hört laute Musik und liest von den Lippen ab. Die meisten Begriffe in 2 Minuten.|Kopfhörer, Zettel mit Begriffen
+Stapeln mit links|1|2|g|Mit der schwächeren Hand 15 Münzen stapeln. Wer zuerst fertig ist, gewinnt. Best of 3.|30 gleiche Münzen
+Wäscheklammern|1|2|t|60 Sekunden lang Klammern am Pulli des Partners befestigen, mit einer Hand. Die meisten gewinnen.|60 Wäscheklammern
+Tischfußball mit Münzen|1|2|w|Drei Münzen, immer eine durch die Lücke der anderen beiden schnipsen. Bis 3 Tore.|3 Münzen, Tisch
+Schere, Stein, Papier|1|4|k|Wer zuerst 7 Runden gewinnt. Im Team wird nach jeder Runde gewechselt.|Nichts
+Domino-Reihe|2|3|g|5 Minuten aufbauen, dann anstoßen. Es zählen die Steine, die in einem Zug umfallen.|Dominosteine oder Bauklötze
+Mikado|1|2|g|Eine Partie. Die höchste Punktzahl gewinnt.|Mikadostäbe oder Schaschlikspieße
+Tischtennis-Ballon|1|2|g|Tischtennisball auf dem Schläger durch die Wohnung balancieren. Die schnellere Zeit gewinnt.|2 Schläger, 2 Bälle, Stoppuhr
+Zeitungstanz|2|4|g|Das Team steht auf einer Zeitung, die nach jedem Lied halbiert wird. Wer den Boden berührt, verliert.|2 Zeitungen, Musik`.split('\n').map(l=>{const[name,n,max,k,rule,m]=l.split('|');return{name,n:+n,max:+max,k,rule,m}});
+const KIND={g:'Geschick',w:'Werfen',k:'Kopf',s:'Schätzen',t:'Tempo'};
+const KICON={g:'<rect x="30" y="66" width="40" height="18" rx="3" fill="#1450b8"/><rect x="34" y="47" width="36" height="18" rx="3" fill="#c2185b"/><rect x="28" y="28" width="38" height="18" rx="3" fill="#f5b400"/><rect x="38" y="9" width="30" height="18" rx="3" fill="#d9562c"/><path d="M10 88H90" stroke="#2b1608" stroke-width="6" stroke-linecap="round"/>',
+w:'<circle cx="46" cy="54" r="36" fill="#c2185b"/><circle cx="46" cy="54" r="25" fill="#fff"/><circle cx="46" cy="54" r="13" fill="#c2185b"/><path d="M46 54 82 18" stroke="#2b1608" stroke-width="5" stroke-linecap="round"/><path d="M76 24 78 8 88 2 88 12 98 12 92 22Z" fill="#1450b8"/>',
+k:'<path d="M50 8C72 8 84 24 84 40C84 56 70 62 68 74H32C30 62 16 56 16 40C16 24 28 8 50 8Z" fill="#ffcf33" stroke="#2b1608" stroke-width="3"/><path d="M40 72V50L32 40M60 72V50L68 40M40 50H60" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/><path d="M34 76H66V84Q66 94 50 94Q34 94 34 84Z" fill="#1450b8"/>',
+s:'<path d="M50 14V84M28 88H72" stroke="#2b1608" stroke-width="6" stroke-linecap="round"/><path d="M14 34 86 22" stroke="#2b1608" stroke-width="5" stroke-linecap="round"/><path d="M2 60H30Q28 74 16 74Q4 74 2 60ZM16 34 2 60M16 34 30 60" fill="#c2185b" stroke="#c2185b" stroke-width="2"/><path d="M70 48H98Q96 62 84 62Q72 62 70 48Z" fill="#1450b8"/><path d="M84 23 70 48M84 23 98 48" stroke="#1450b8" stroke-width="2"/>',
+t:'<rect x="42" y="4" width="16" height="14" rx="3" fill="#2b1608"/><path d="M78 20 88 30" stroke="#2b1608" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="56" r="37" fill="#d9562c"/><circle cx="50" cy="56" r="28" fill="#fff"/><path d="M50 56V34M50 56 64 64" stroke="#2b1608" stroke-width="6" stroke-linecap="round"/>'};
 
 /* ---------- Regeln ---------- */
 const act=()=>S.games.filter(g=>g.on&&g.name.trim());
@@ -233,19 +324,19 @@ const fig=(t,id,w,c='')=>{const p=S.teams[t].players,i=Math.max(0,p.findIndex(x=
  return `<div class="f ${c}" data-id="${id}" style="--w:${w};--t:var(--${'ab'[t]})">${svg(`<g stroke="#2b1608" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 100v16h-8M62 100v16h8M14 72Q2 66 4 52M86 72Q98 66 96 52"/></g><path d="M50 6C74 6 90 42 90 68C90 92 72 106 50 106S10 92 10 68C10 42 26 6 50 6Z" fill="${SKIN[k%4]}"/><path d="M72 18C84 34 90 52 90 68C90 92 72 106 50 106C42 106 34 104 28 101C66 98 82 66 72 18Z" fill="#00000016"/><path d="M20 38Q50 26 80 38L84 48Q50 36 16 48Z" fill="var(--t)"/><circle cx="39" cy="53" r="7" fill="#fff"/><circle cx="63" cy="53" r="7" fill="#fff"/><circle cx="${k%2?41:37}" cy="54" r="3.4" fill="#2b1608"/><circle cx="${k%2?65:61}" cy="54" r="3.4" fill="#2b1608"/>${FACE[k%4]}`,'0 0 100 120')}<b>${esc(pname(t,id))}</b></div>`};
 const cd=(x,y,r,c,s='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-26" width="34" height="52" rx="5" fill="#fff" stroke="#2b1608" stroke-width="3"/>${c?`<rect x="-12" y="-21" width="24" height="42" rx="3" fill="${c}"/>`:''}${s}</g>`;
 const heart='<path d="M0 13C-18 0-10-13 0-5C10-13 18 0 0 13Z" fill="#c2185b"/>',spade='<path d="M0-13C18 0 9 11 2 6L5 13H-5L-2 6C-9 11-18 0 0-13Z" fill="#2b1608"/>';
-const ICON=[[/kart|renn/i,'<path d="M12 60 24 46H46L54 36H64L68 50 90 56V68H12Z" fill="#c2185b"/><circle cx="48" cy="26" r="13" fill="#1450b8"/><path d="M48 21H62V31H50Z" fill="#cfe4ff"/><path d="M66 48 60 38" stroke="#2b1608" stroke-width="4"/><path d="M8 44H26V50H8Z" fill="#2b1608"/><g fill="#2b1608"><circle cx="26" cy="70" r="14"/><circle cx="76" cy="70" r="14"/></g><g fill="#fff"><circle cx="26" cy="70" r="5"/><circle cx="76" cy="70" r="5"/></g>'],
+const ICON=[[/mario|\bkart\b/i,'<path d="M12 60 24 46H46L54 36H64L68 50 90 56V68H12Z" fill="#c2185b"/><circle cx="48" cy="26" r="13" fill="#1450b8"/><path d="M48 21H62V31H50Z" fill="#cfe4ff"/><path d="M66 48 60 38" stroke="#2b1608" stroke-width="4"/><path d="M8 44H26V50H8Z" fill="#2b1608"/><g fill="#2b1608"><circle cx="26" cy="70" r="14"/><circle cx="76" cy="70" r="14"/></g><g fill="#fff"><circle cx="26" cy="70" r="5"/><circle cx="76" cy="70" r="5"/></g>'],
 [/dobble/i,'<circle cx="38" cy="42" r="32" fill="#fff" stroke="#2b1608" stroke-width="3"/><circle cx="66" cy="62" r="30" fill="#fff" stroke="#2b1608" stroke-width="3"/><circle cx="24" cy="32" r="7" fill="#1450b8"/><path d="M42 18 50 32H34Z" fill="#d9562c"/><rect x="20" y="50" width="12" height="12" fill="#f5b400"/><path d="M66 38l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1Z" fill="#c2185b"/><circle cx="58" cy="76" r="6" fill="#1450b8"/><rect x="74" y="68" width="11" height="11" fill="#d9562c"/>'],
-[/kniffel|würfel/i,'<g transform="rotate(-10 36 56)"><rect x="8" y="30" width="50" height="50" rx="10" fill="#fff" stroke="#2b1608" stroke-width="3"/><g fill="#2b1608"><circle cx="20" cy="42" r="5"/><circle cx="46" cy="42" r="5"/><circle cx="33" cy="55" r="5"/><circle cx="20" cy="68" r="5"/><circle cx="46" cy="68" r="5"/></g></g><g transform="rotate(16 72 38)"><rect x="54" y="18" width="38" height="38" rx="8" fill="#c2185b" stroke="#2b1608" stroke-width="3"/><g fill="#fff"><circle cx="64" cy="28" r="4"/><circle cx="73" cy="37" r="4"/><circle cx="82" cy="46" r="4"/></g></g>'],
-[/mau/i,cd(30,54,-18,'',heart)+cd(52,48,0,'',spade)+cd(74,54,18,'',heart)],
+[/kniffel/i,'<g transform="rotate(-10 36 56)"><rect x="8" y="30" width="50" height="50" rx="10" fill="#fff" stroke="#2b1608" stroke-width="3"/><g fill="#2b1608"><circle cx="20" cy="42" r="5"/><circle cx="46" cy="42" r="5"/><circle cx="33" cy="55" r="5"/><circle cx="20" cy="68" r="5"/><circle cx="46" cy="68" r="5"/></g></g><g transform="rotate(16 72 38)"><rect x="54" y="18" width="38" height="38" rx="8" fill="#c2185b" stroke="#2b1608" stroke-width="3"/><g fill="#fff"><circle cx="64" cy="28" r="4"/><circle cx="73" cy="37" r="4"/><circle cx="82" cy="46" r="4"/></g></g>'],
+[/\bmau\b/i,cd(30,54,-18,'',heart)+cd(52,48,0,'',spade)+cd(74,54,18,'',heart)],
 [/memor/i,[0,1,2,3].map(i=>`<rect x="${i%2?53:9}" y="${i>1?53:9}" width="38" height="38" rx="6" fill="${i%3?'#1450b8':'#fff'}" stroke="#2b1608" stroke-width="3"/>`).join('')+'<g transform="translate(28 28)">'+heart+'</g><g transform="translate(72 72)">'+heart+'</g>'],
 [/4 ?gew|vier ?gew/i,'<rect x="6" y="14" width="88" height="70" rx="8" fill="#1450b8"/>'+[...Array(12)].map((_,i)=>`<circle cx="${19+i%4*21}" cy="${28+Math.floor(i/4)*21}" r="8" fill="${'wwwwwrywryry'[i]==='w'?'#fff':'wwwwwrywryry'[i]==='r'?'#e0322d':'#ffcf33'}"/>`).join('')],
-[/mallow/i,'<g transform="translate(8 14) scale(.84)">'+MM.replace(/<\/?svg[^>]*>/g,'').replace('fill="#fff"','fill="#fff" stroke="#2b1608" stroke-width="5"')+'</g>'],
+[/arschmallow|arshmallow/i,'<g transform="translate(8 14) scale(.84)">'+MM.replace(/<\/?svg[^>]*>/g,'').replace('fill="#fff"','fill="#fff" stroke="#2b1608" stroke-width="5"')+'</g>'],
 [/billard|pool/i,'<path d="M4 92 58 44" stroke="#a8692e" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="44" r="32" fill="#2b1608"/><circle cx="62" cy="40" r="15" fill="#fff"/><text x="62" y="48" text-anchor="middle" font-family="Figtree,Arial" font-size="23" font-weight="800" fill="#2b1608">8</text><ellipse cx="46" cy="24" rx="7" ry="4" fill="#fff8" transform="rotate(-35 46 24)"/>'],
-[/eier/i,'<path d="M8 66Q4 46 24 48Q28 30 48 38Q72 26 78 46Q98 48 92 66Q88 86 62 80Q44 92 30 80Q12 84 8 66Z" fill="#fff" stroke="#2b1608" stroke-width="3"/><circle cx="50" cy="60" r="16" fill="#ffb300"/><path d="M42 54Q46 48 52 49" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 28 64 6Q86 8 86 30L78 24 72 33 65 24Z" fill="#e9c9a0" stroke="#2b1608" stroke-width="3"/>'],
-[/uno/i,cd(28,56,-22,'#e0322d')+cd(43,48,-7,'#ffcf33')+cd(59,48,8,'#2a9a48')+cd(75,56,22,'#1450b8')],
+[/\beier/i,'<path d="M8 66Q4 46 24 48Q28 30 48 38Q72 26 78 46Q98 48 92 66Q88 86 62 80Q44 92 30 80Q12 84 8 66Z" fill="#fff" stroke="#2b1608" stroke-width="3"/><circle cx="50" cy="60" r="16" fill="#ffb300"/><path d="M42 54Q46 48 52 49" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 28 64 6Q86 8 86 30L78 24 72 33 65 24Z" fill="#e9c9a0" stroke="#2b1608" stroke-width="3"/>'],
+[/\buno\b/i,cd(28,56,-22,'#e0322d')+cd(43,48,-7,'#ffcf33')+cd(59,48,8,'#2a9a48')+cd(75,56,22,'#1450b8')],
 [/fifa|fu(ß|ss)ball|fc ?\d/i,'<circle cx="50" cy="50" r="40" fill="#fff" stroke="#2b1608" stroke-width="3"/><path d="M50 34 65 45 59 63H41L35 45Z" fill="#2b1608"/><path d="M50 34V12M65 45 86 38M59 63 72 82M41 63 28 82M35 45 14 38" stroke="#2b1608" stroke-width="3"/><g fill="#2b1608"><path d="M40 12H60L50 19Z"/><path d="M90 42V58L82 50Z"/><path d="M10 42V58L18 50Z"/><path d="M66 87 78 77 75 87Z"/><path d="M34 87 22 77 25 87Z"/></g>'],
 [/./,'<path d="M26 12H74V34Q74 58 50 60Q26 58 26 34Z" fill="#f5b400"/><path d="M26 20H10Q10 42 30 44M74 20H90Q90 42 70 44" fill="none" stroke="#f5b400" stroke-width="7"/><path d="M45 58H55V74H45Z" fill="#c98a00"/><rect x="28" y="74" width="44" height="14" rx="3" fill="#2b1608"/><path d="M60 12H74V34Q74 54 58 59Q66 40 60 12Z" fill="#0002"/>']];
-const icon=n=>svg((ICON.find(([r])=>r.test(n))||ICON.at(-1))[1]);
+const icon=(n,k)=>svg((!KICON[k]||/^eier/i.test(n))?(ICON.find(([r])=>r.test(n))||ICON.at(-1))[1]:KICON[k]);
 $('hero').innerHTML=svg(`<ellipse cx="59" cy="150" rx="58" ry="9" fill="#0002"/><g transform="translate(0 -4)">${HEN.replace(/<\/?svg[^>]*>/g,'')}</g>${[[24,126,'#fff3dc'],[92,126,'#e9b98a'],[58,122,'#fff']].map(([x,y,c])=>`<path d="M${x} ${y-24}c12 0 19 17 19 28 0 12-8 19-19 19s-19-7-19-19c0-11 7-28 19-28Z" fill="${c}"/><path d="M${x+9} ${y-18}c7 7 10 16 10 22 0 12-8 19-19 19-4 0-8-1-11-3 17-1 24-18 20-38Z" fill="#0001"/>`).join('')}`,'0 -8 118 166');
 $('bg').innerHTML=`<rect width="1000" height="500" fill="#ffcf33"/>${[...Array(12)].map((_,i)=>`<path d="M500 210 ${Math.round(500+900*Math.cos(Math.PI+i*Math.PI/12))} ${Math.round(210+900*Math.sin(Math.PI+i*Math.PI/12))} ${Math.round(500+900*Math.cos(Math.PI+(i+.5)*Math.PI/12))} ${Math.round(210+900*Math.sin(Math.PI+(i+.5)*Math.PI/12))}Z" fill="#ffd95c"/>`).join('')}
 <path d="M0 190Q500 250 1000 190V320H0Z" fill="#f5b400"/>${[...Array(3)].map((_,r)=>[...Array(34)].map((_,i)=>{const x=i*30+(r%2)*15,y=214+r*24+22*Math.sin(Math.PI*x/1000);return `<ellipse cx="${x}" cy="${Math.round(y)}" rx="7" ry="10" fill="${['#e6a200','#fbe3a0','#eeb51f','#d99700'][(i*7+r*3)%4]}"/>`}).join('')).join('')}
@@ -255,7 +346,7 @@ $('bg').innerHTML=`<rect width="1000" height="500" fill="#ffcf33"/>${[...Array(1
 const MODES=[['up','Steigend','Jedes Spiel zählt einen Punkt mehr als das vorige. Die letzten Spiele entscheiden.'],['step','Drei Stufen','Erst 1, dann 2, zum Schluss 3 Punkte pro Spiel. Einfach zu merken.'],['flat','Alle gleich','Jedes Spiel zählt 1 Punkt. Kann früh entschieden sein.']];
 function setup(){
  $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team ${'AB'[i]}"><input type="text" class="tn" id="tn${i}" data-t="${i}" aria-label="Name Team ${i+1}" maxlength="24" value="${esc(t.name)}">${t.players.map((p,k)=>`<div class="pl"><input type="text" id="p-${p.id}" data-t="${i}" data-p="${p.id}" aria-label="Spieler ${k+1}" maxlength="16" value="${esc(p.name)}"><button type="button" data-delp="${p.id}" data-t="${i}" aria-label="${esc(p.name)} entfernen">✕</button></div>`).join('')}<button type="button" class="add" data-addp="${i}">Spieler hinzufügen</button></div>`).join('');
- $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="90" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
+ $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name,g.k)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="170" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
  $('past').hidden=!S.past.length;$('pastl').innerHTML=S.past.map(p=>`<li><b>${esc(p.d)}</b><span>${esc(p.n[0])} ${+p.s[0]} : ${+p.s[1]} ${esc(p.n[1])}</span></li>`).join('');
  $('joker').checked=S.joker;$('sample').hidden=!S.sample;info()}
 function gaps(){const sl=act().reduce((a,g)=>a+per(g),0);return{sl,ok:S.teams.map(t=>t.players.length&&sl%t.players.length===0)}}
@@ -263,13 +354,14 @@ function info(){const n=act().length,{sl,ok}=gaps();
  $('gcount').textContent=`${n} von ${S.games.length} angehakt. Nur angehakte Spiele werden ausgelost.`;
  $('fair').textContent=S.teams.map((t,i)=>{const k=t.players.length;if(!k)return `${t.name}: noch keine Spieler.`;const q=Math.floor(sl/k);return ok[i]?`${t.name}: jeder spielt ${q}-mal.`:`${t.name}: ${sl%k} von ${k} spielen ${q+1}-mal, die anderen ${q}-mal.`}).join(' ');
  $('even').hidden=ok[0]&&ok[1];
+ const mt=act().filter(g=>g.m&&g.m!=='Nichts');$('mat').hidden=!mt.length;$('matl').innerHTML=mt.map(g=>`<li><b>${esc(g.name)}:</b> ${esc(g.m)}</li>`).join('');
  $('modes').innerHTML=MODES.map(([k,t,d])=>{const v=[...Array(n)].map((_,i)=>base(i,n,k)),m=Math.max(1,...v);return `<label class="mo"><b><input type="radio" name="mode" id="mo-${k}" value="${k}" ${S.mode===k?'checked':''}>${t}</b><span>${d}</span><div class="bars">${v.map(x=>`<i style="height:${x/m*100}%">${n<17?x:''}</i>`).join('')}</div></label>`}).join('');
  const good=n>0&&S.teams.every(t=>t.players.length);$('start').disabled=!good;
  $('gotxt').textContent=good?`${n} Spiele, ${S.teams[0].players.length} gegen ${S.teams[1].players.length}`:'Es fehlen noch Spieler oder Spiele.'}
 $('setup').addEventListener('input',e=>{const x=e.target,g=S.games.find(g=>g.id===x.closest('.gr')?.dataset.g);
  if(x.dataset.p){S.teams[x.dataset.t].players.find(p=>p.id===x.dataset.p).name=x.value;S.sample=false;$('sample').hidden=true}
  else if(x.dataset.t)S.teams[x.dataset.t].name=x.value;
- else if(x.classList.contains('nm')){g.name=x.value;x.closest('.gr').querySelector('.ic').innerHTML=icon(x.value)}
+ else if(x.classList.contains('nm')){g.name=x.value;x.closest('.gr').querySelector('.ic').innerHTML=icon(x.value,g.k)}
  else if(x.classList.contains('ru'))g.rule=x.value;
  else if(x.name==='mode')S.mode=x.value;
  else if(x.id==='joker')S.joker=x.checked;
@@ -283,6 +375,7 @@ $('setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(b.id==='addg'){const n=G('',1,2,'');S.games.push(n);f='gn-'+n.id}
  else if(b.id==='mix'){const a=shuf(S.teams.flatMap(t=>t.players)),h=Math.ceil(a.length/2);S.teams[0].players=a.slice(0,h);S.teams[1].players=a.slice(h)}
  else if(b.id==='even')return even();
+ else if(b.id==='ideas')return openIdeas();
  else if(b.id==='start')return begin();else return;
  save();setup();if(f)$(f).focus()});
 function even(){const [a,b]=S.teams.map(t=>t.players.length);if(!a||!b)return;const gs=act(),lim=Math.min(a,b),cap=g=>Math.min(g.max,lim),lo=gs.length,hi=gs.reduce((s,g)=>s+cap(g),0);
@@ -296,6 +389,27 @@ function begin(){const old=S;S={...S,phase:'ready',rounds:[],cur:null,jk:null,st
  S.teams.forEach((t,i)=>{t.name=t.name.trim()||'Team '+(i+1);t.players.forEach((p,k)=>p.name=p.name.trim()||'Spieler '+(k+1))});save();boing();show(old)}
 function ask(h,p,y,fn,solo){$('dh').textContent=h;$('dp').textContent=p;$('dy').textContent=y;$('dn').hidden=!!solo;$('dy').onclick=()=>{$('dlg').close();fn()};$('dlg').showModal()}
 $('dn').onclick=()=>$('dlg').close();
+
+/* ---------- Zufallsauswahl ---------- */
+let prop=[],seen=new Set();
+// Übersprungene Spiele kommen erst wieder, wenn der Vorrat durch ist.
+function fresh1(not=[]){const busy=[...prop,...not].map(g=>g.name),all=IDEAS.filter(g=>!busy.includes(g.name));let l=all.filter(g=>!seen.has(g.name));
+ if(!l.length){seen=new Set(busy);l=all}const g=some(l);if(g)seen.add(g.name);return g}
+function fill(n){while(prop.length<n){const g=fresh1();if(!g)break;prop.push(g)}prop.length=Math.min(n,prop.length)}
+const idea=(g,i)=>`<div class="id">${icon(g.name,g.k)}<div style="display:block"><b>${esc(g.name)}</b> <small>${KIND[g.k]}, ${g.n} pro Team</small><p>${esc(g.rule)}</p><small>Material: ${esc(g.m)}</small></div><button type="button" data-i="skip" data-k="${i}" aria-label="${esc(g.name)} überspringen">Überspringen</button></div>`;
+function drawIdeas(){$('in').textContent=prop.length+(prop.length===1?' Spiel':' Spiele');$('il').innerHTML=prop.map(idea).join('')}
+function openIdeas(){if(!prop.length)fill(Math.max(1,Math.min(30,act().length||11)));drawIdeas();$('idlg').showModal()}
+function pop(e,d=0){if(!calm.matches)an(e,[{transform:'rotateX(90deg)',opacity:0},{transform:'none',opacity:1}],{duration:280,delay:d})}
+$('idlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.i;
+ if(a==='close')return $('idlg').close();
+ if(a==='skip'){const k=+b.dataset.k,g=fresh1();if(!g)return;prop[k]=g;cluck();const o=$('il').children[k];o.outerHTML=idea(g,k);const n=$('il').children[k];pop(n);n.querySelector('button').focus({preventScroll:true})}
+ if(a==='all'){const n=prop.length,old=prop;prop=[];const nw=[];for(let i=0;i<n;i++){prop=nw;const g=fresh1(n*2<=IDEAS.length?old:[]);if(g)nw.push(g)}prop=nw;boing();drawIdeas();$('il').scrollTop=0;[...$('il').children].forEach((x,i)=>pop(x,i*40))}
+ if(a==='less'&&prop.length>1){prop.pop();drawIdeas()}
+ if(a==='more'&&prop.length<30){fill(prop.length+1);drawIdeas();$('il').scrollTop=1e6}
+ if(a==='only'||a==='add'){const nm=prop.map(g=>g.name);
+  if(a==='only'){S.games=S.games.filter(g=>!g.k||nm.includes(g.name));S.games.forEach(g=>g.on=false)}
+  prop.forEach(p=>{const h=S.games.find(g=>g.name===p.name);if(h)h.on=true;else S.games.push({...p,id:uid(),on:true})});
+  if(a==='only')S.games.sort((x,y)=>y.on-x.on);prop=[];save();setup();$('idlg').close();fan();$('ideas').scrollIntoView({block:'start'})}});
 
 /* ---------- Bühne ---------- */
 let tok=0,running=false,fast=false,wake=null;
@@ -331,8 +445,8 @@ function status(){const s=score(),i=S.rounds.length,n=act().length,l=s[0]===s[1]
 const SH=['#fff3dc','#e9b98a','#fff','#f7d3b0','#d8e6ea'];
 function eggs(){const p=pool(),r=$('arena').getBoundingClientRect(),W=r.width*.94,H=r.height*.8;let e=30;
  for(let x=30;x<340;x+=2){const c=Math.floor((W+x*.16)/(x*1.16));if(c&&Math.ceil(p.length/c)*x*1.62+x*.3<=H)e=x}
- return `<div class="eggs" style="--e:${e}px">${p.map(g=>`<div class="egg" data-g="${g.id}" style="--s:${SH[S.games.indexOf(g)%5]};--k:${Math.min(.19,1.55/Math.max(...g.name.split(/\s+/).map(w=>w.length))).toFixed(3)}">${esc(g.name)}</div>`).join('')}</div>`}
-const gc=(c='')=>{const g=game(S.cur.g);return `<div class="gc ${c}">${icon(g.name)}<div><div class="d">${esc(g.name)}</div><p>${esc(g.rule)}</p></div></div>`};
+ return `<div class="eggs" style="--e:${e}px">${p.map(g=>`<div class="egg" data-g="${g.id}" style="--s:${SH[S.games.indexOf(g)%5]};--k:${Math.min(.19,1.7/Math.max(...g.name.split(/[\s-]+/).map(w=>w.length))).toFixed(3)}">${esc(g.name)}</div>`).join('')}</div>`}
+const gc=(c='')=>{const g=game(S.cur.g);return `<div class="gc ${c}">${icon(g.name,g.k)}<div><div class="d">${esc(g.name)}</div><p>${esc(g.rule)}</p></div></div>`};
 const lines=(w,ids)=>`<div class="row">${[0,1].map(t=>`<div class="side">${(ids?ids[t]:S.teams[t].players.map(p=>p.id)).map(id=>fig(t,id,w,ids?'jump':'')).join('')}</div>`).join(ids?'<span class="vs d">gegen</span>':'')}</div>`;
 const fw=(k,h)=>{const r=$('arena').getBoundingClientRect(),W=r.width*.44,H=r.height*h;let w=26;for(let x=26;x<260;x+=2){const c=Math.floor(W/(x+r.width*.01));if(c&&Math.ceil(k/c)*(x*1.5+6)<=H)w=x}return w+'px'};
 const most=()=>Math.max(...S.teams.map(t=>t.players.length));
@@ -350,7 +464,6 @@ const to=(el,p)=>{el._p=p;el.style.transform=`translate(${p[0]}px,${p[1]}px)`};
 function hop(el,p,d,flip){const o=el._p||p,h=Math.min(90,40+Math.abs(p[0]-o[0])*.25),s=flip&&p[0]<o[0]?' scaleX(-1)':'';
  an(el,[{transform:`translate(${o[0]}px,${o[1]}px)${s}`,easing:'ease-out'},{transform:`translate(${(o[0]+p[0])/2}px,${Math.min(o[1],p[1])-h}px) rotate(${p[0]<o[0]?-14:14}deg)${s}`,easing:'ease-in'},{transform:`translate(${p[0]}px,${p[1]}px)${s}`}],{duration:d});el._p=p}
 const squash=e=>an(e,[{transform:'scale(1)'},{transform:'scale(1.12,.84)',offset:.4},{transform:'scale(1)'}],{duration:220});
-const some=a=>a[rnd(a.length)];
 
 async function aniGame(t){const L=$('lay');L.innerHTML=`<div id="say" class="d">Das Huhn hat das Wort …</div>${eggs()}`;
  const hen=henAt(),E=[...L.querySelectorAll('.egg')],goal=E.find(e=>e.dataset.g===S.cur.g);let last=E[0];
