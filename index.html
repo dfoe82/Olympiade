@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spiele-Olympiade</title>
+<meta name="claude:search" content="Partyspiel-App für eine Spiele-Olympiade mit zwei Teams. Man trägt Spieler und Spiele ein, lost beides live am Fernseher aus und vergibt Punkte. Ein Huhn hüpft über Eier und wählt das Spiel, ein Marshmallow hüpft über Köpfe und wählt die Spieler. Gelbe Arena mit Anzeigetafel, Turnierplaner, Game Night Scoreboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
+<style>
+/* Dotter-Gelb als Bühne, Himbeer und Blau als Teamfarben, Tartanbahn als Boden */
+:root{color-scheme:light;--bg:#ffcf33;--deep:#f5b400;--ink:#2b1608;--a:#c2185b;--b:#1450b8;--track:#d9562c;--card:#fff;--line:#e3b01a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.d{font-family:"Lilita One","Arial Rounded MT Bold",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+[hidden]{display:none!important}
+button{font:800 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--ink);color:#fff}
+button.quiet{border-color:transparent;background:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+input[type=text]{font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;height:44px;padding:0 12px;width:100%}
+.A{--t:var(--a)}.B{--t:var(--b)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#setup{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 110px}
+#setup>header{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,26vw,270px);align-items:end;gap:16px;padding-top:20px}
+#setup h1{font-size:clamp(36px,7vw,68px)}
+#setup header p{max-width:46ch;margin:10px 0 20px}
+#setup h2{font-size:clamp(25px,3.4vw,34px)}
+#teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-radius:20px;overflow:hidden}
+.team{background:var(--t);color:#fff;padding:18px clamp(12px,2.5vw,28px) 22px}
+.team .tn{font:400 clamp(20px,3vw,30px) "Lilita One",Impact,sans-serif;height:54px;background:transparent;color:#fff;border-color:#ffffff66}
+.pl{display:flex;gap:6px;margin-top:8px}
+.pl button,.gr .x{flex:none;width:44px;padding:0}
+.pl button{background:transparent;color:#fff;border-color:#ffffff66}
+.team .add{margin-top:10px;border-color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 38px}
+.gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end;margin-bottom:12px}
+#games{background:#fff;border-radius:20px;padding:6px clamp(10px,2vw,22px)}
+.gr{display:grid;grid-template-columns:44px 52px minmax(0,1fr) minmax(0,1.6fr) auto 44px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eee2c0}
+.gr:last-child{border:0}.gr.off>:not(:first-child):not(.x){opacity:.4}
+.gr svg{width:52px;height:52px;display:block}
+.gr .x{border-color:#e6d6ab}
+.gr .ck{width:44px;height:44px;display:grid;place-items:center}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(--ink);flex:none}
+.st{display:flex;align-items:center;gap:4px;font-weight:800;white-space:nowrap}
+.st button{width:44px;padding:0;border-color:#e6d6ab}.st span{min-width:44px;text-align:center}
+#fair{flex:1 1 300px;font-weight:700}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.mo{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:16px;padding:16px;border:3px solid transparent;cursor:pointer}
+.mo:has(:checked){border-color:var(--ink)}
+.mo b{display:flex;gap:10px;align-items:center;font-size:18px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:76px;margin-top:auto}
+.bars i{flex:1;background:var(--track);border-radius:4px 4px 0 0;color:#fff;font:800 13px/1 Figtree;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;min-height:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:16px;margin-top:14px;cursor:pointer}
+#past{margin-top:36px}#past ol{list-style:none;margin:10px 0 0;padding:0}
+#past li{padding:9px 0;border-top:2px solid var(--deep);display:flex;flex-wrap:wrap;gap:4px 18px}
+#go{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:12px max(16px,3vw) max(12px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:5}
+#go button{background:var(--bg);font-size:18px;min-height:52px;flex:none}
+@media(max-width:760px){
+ .gr{grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:6px 8px}.gr svg{width:44px;height:44px}
+ .gr .ru{grid-column:2/-1;grid-row:2}.gr .st{grid-column:2/-1;grid-row:3}.gr .x{grid-column:4;grid-row:1}
+ #modes{grid-template-columns:minmax(0,1fr)}
+ .team input{padding:0 8px}
+}
+</style>
+<main id="setup" hidden>
+  <header>
+    <div><h1>Spiele-Olympiade</h1>
+    <p>Teams und Spiele eintragen, Handy oder Laptop mit dem Fernseher verbinden, starten. Alles bleibt fürs nächste Mal gespeichert.</p>
+    <claude-share></claude-share></div>
+    <div id="hero"></div>
+  </header>
+  <section id="teams" aria-label="Teams"></section>
+  <div class="bar"><button id="mix" type="button">Spieler neu auf die Teams verteilen</button><span id="sample">Die Namen sind Beispiele, einfach überschreiben.</span></div>
+
+  <div class="gh"><h2>Spiele</h2><p id="gcount"></p></div>
+  <section id="games" aria-label="Spiele"></section>
+  <div class="bar"><button id="addg" type="button">Spiel hinzufügen</button><p id="fair"></p><button id="even" type="button">Einsätze ausgleichen</button></div>
+
+  <h2>Punkte</h2>
+  <div id="modes"></div>
+  <label class="opt"><input type="checkbox" id="joker"><span><b>Aufhol-Joker.</b> Jedes Team darf ihn einmal vor der Auslosung setzen, aber nur, wenn es hinten liegt. Dann zählt das Spiel doppelt, egal wer gewinnt. Im letzten Spiel ist er gesperrt.</span></label>
+  <section id="past" hidden><h2>Bisherige Olympiaden</h2><ol id="pastl"></ol></section>
+  <div id="go"><span id="gotxt"></span><button id="start" type="button">Olympiade starten</button></div>
+</main>
+
+<style>
+#stage{height:100%;min-height:360px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+#board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);color:#fff}
+.sc{background:var(--t);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(4px,1.2vh,14px) clamp(10px,2.5vw,40px)}
+.sc.B{flex-direction:row-reverse;text-align:right}
+.sc .n{font-size:clamp(17px,3.2vw,52px);overflow-wrap:anywhere}
+.sc .p{font-size:clamp(38px,6.4vw,112px);line-height:.95;flex:none}
+#mid{background:var(--ink);padding:6px clamp(10px,2.4vw,40px);display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:clamp(13px,1.5vw,24px);line-height:1.25}
+#mid .d{font-size:clamp(20px,3vw,50px);color:var(--bg)}
+#arena{position:relative;overflow:hidden;container-type:size}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#lay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;padding:2cqh 3cqw}
+#say{position:relative;font-size:clamp(17px,min(5.4cqh,3.4cqw),46px);text-align:center;text-wrap:balance;background:var(--ink);color:#fff;border-radius:1em;padding:.3em .9em}
+.eggs{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:calc(var(--e)*.36) calc(var(--e)*.16);max-width:100%;padding-top:calc(var(--e)*.45)}
+.egg{width:var(--e);height:calc(var(--e)*1.24);border-radius:50%/60% 60% 40% 40%;display:grid;place-items:center;text-align:center;font:400 calc(var(--e)*var(--k))/1.05 "Lilita One",Impact,sans-serif;padding:0 calc(var(--e)*.04);
+ background:radial-gradient(circle at 34% 26%,#fff 0 12%,transparent 34%),var(--s);box-shadow:inset calc(var(--e)*-.09) calc(var(--e)*-.1) 0 #0000001c,0 calc(var(--e)*.05) 0 #0000003a}
+#hen,.mm{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+#hen svg,.mm svg{width:100%;display:block;overflow:visible}
+.big{position:relative;width:min(46cqh,40cqw);aspect-ratio:1/1.24}
+.big i{position:absolute;inset:0;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(circle at 34% 26%,#fff 0 12%,transparent 34%),#fff3dc;box-shadow:inset -3cqh -3cqh 0 #0000001c}
+.big i:first-child{clip-path:polygon(0 0,100% 0,100% 52%,86% 42%,72% 56%,58% 42%,44% 57%,30% 43%,15% 56%,0 45%)}
+.big i:last-child{clip-path:polygon(0 100%,100% 100%,100% 52%,86% 42%,72% 56%,58% 42%,44% 57%,30% 43%,15% 56%,0 45%)}
+.gc{display:flex;align-items:center;gap:3cqw;background:#fff;border-radius:3cqh;padding:2.4cqh 4cqw;box-shadow:0 1.4cqh 0 #0000002e;max-width:94cqw}
+.gc svg{width:min(26cqh,20cqw);flex:none}
+.gc .d{font-size:clamp(28px,min(13cqh,8cqw),130px);overflow-wrap:anywhere}
+.gc p{font-size:clamp(14px,min(4.2cqh,2.6cqw),34px);line-height:1.3;font-weight:700}
+.gc.sm svg{width:min(15cqh,14cqw)}.gc.sm .d{font-size:clamp(23px,min(8cqh,6cqw),76px)}.gc.sm{padding:1.2cqh 3cqw}
+.row{display:flex;justify-content:space-between;gap:4cqw;width:100%}
+.side{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1cqh 1cqw}
+.f{width:var(--w);text-align:center;color:#fff;transform-origin:50% 100%}
+.f svg{width:100%;display:block;overflow:visible}
+.f b{display:inline-block;background:var(--t);font:400 max(13px,calc(var(--w)*.2))/1.15 "Lilita One",Impact,sans-serif;border-radius:8px;padding:2px 8px;max-width:100%;overflow-wrap:anywhere;border:2px solid #fff}
+.vs{align-self:center;font-size:clamp(20px,9cqh,90px)}
+.jump{animation:jump .7s ease-in-out infinite alternate}
+.f:nth-child(2n).jump{animation-delay:-.35s}
+@keyframes jump{to{transform:translateY(-9%) rotate(3deg)}}
+.stats{position:relative;background:#fff;border-radius:14px;padding:8px 18px;font-weight:700;font-size:clamp(13px,min(3cqh,2cqw),24px);text-align:center;max-width:92cqw}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px 12px;background:var(--bg)}
+#ctl button{font-size:clamp(15px,1.5vw,22px)}
+#ctl button.main{font-size:clamp(17px,2vw,30px);padding:10px clamp(16px,3vw,44px)}
+#ctl .win{background:var(--t);color:#fff}
+#tl{display:flex;gap:3px;padding:0 6px max(6px,env(safe-area-inset-bottom));background:var(--bg)}
+#tl span{flex:1;text-align:center;background:#fff;border-radius:6px;padding:4px 1px;font-weight:800;font-size:clamp(13px,1.5vw,22px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tl span[class]{background:var(--t);color:#fff}#tl span.now{background:var(--ink);color:var(--bg)}
+#tl small{display:none;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.cf{position:absolute;width:1.6cqh;height:2.6cqh;z-index:4;pointer-events:none}
+dialog{border:0;border-radius:20px;padding:24px;max-width:min(420px,90vw);color:var(--ink);background:#fff}
+dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{display:flex;flex-wrap:wrap;gap:10px}
+@media(min-width:1000px) and (min-height:560px){#tl small{display:block}}
+@media(max-height:480px){#ctl{padding:4px 6px;gap:4px}#ctl button,#ctl button.main{padding:6px 9px;font-size:15px}#tl{padding-bottom:3px}#tl span{padding:1px}}
+</style>
+<main id="stage" hidden>
+  <div id="board">
+    <div class="sc A"><span class="n d" id="n0"></span><span class="p d" id="p0"></span></div>
+    <div id="mid"></div>
+    <div class="sc B"><span class="n d" id="n1"></span><span class="p d" id="p1"></span></div>
+  </div>
+  <div id="arena"><svg id="bg" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 500"></svg><div id="lay" aria-live="polite"></div></div>
+  <div id="ctl"></div>
+  <div id="tl"></div>
+</main>
+<dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><div><button class="main" id="dy" type="button"></button><button id="dn" type="button">Abbrechen</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>Math.floor(Math.random()*n),uid=()=>Math.random().toString(36).slice(2,9);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+/* ---------- Startwerte ---------- */
+const G=(name,n,max,rule)=>({id:uid(),on:true,name,n,max,rule});
+const stdGames=()=>[
+ G('Mario Kart',2,2,'3 Rennen. Die Platzierungspunkte im Team zusammenzählen.'),
+ G('Dobble',1,3,'Wer zuerst 3 Runden gewinnt.'),
+ G('Kniffel',1,2,'Ein Block. Die höchste Summe gewinnt.'),
+ G('Mau Mau',2,3,'Best of 3. Wer zuerst fertig ist, holt die Runde.'),
+ G('Memory',1,2,'Die meisten Paare gewinnen.'),
+ G('4 gewinnt',1,1,'Best of 3.'),
+ G('Arschmallows',2,4,'Die meisten Treffer im Team gewinnen.'),
+ G('Billard',2,2,'Eine Partie 8-Ball, im Team abwechselnd stoßen.'),
+ G('Eiermatsch',2,3,'Eine Partie. Der Sieger holt die Punkte fürs Team.'),
+ G('Uno',2,4,'Best of 3. Wer zuerst fertig ist, holt die Runde.'),
+ G('FIFA',2,2,'Ein Spiel. Bei Gleichstand Elfmeterschießen.')];
+const P=name=>({id:uid(),name});
+const fresh=()=>({v:1,rev:0,phase:'setup',sample:true,mode:'up',joker:true,start:0,jk:null,cur:null,rounds:[],past:[],games:stdGames(),
+ teams:[{name:'Team Himbeere',players:['Anna','Ben','Carla'].map(P)},{name:'Team Blau',players:['David','Eva','Finn'].map(P)}]});
+let S=fresh();
+
+/* ---------- Regeln ---------- */
+const act=()=>S.games.filter(g=>g.on&&g.name.trim());
+const base=(i,n=act().length,m=S.mode)=>i>=n?1:m==='up'?i+1:m==='step'?1+Math.floor(i*3/n):1;
+const score=()=>S.rounds.reduce((a,r)=>(a[r.w]+=r.val,a),[0,0]);
+const used=t=>S.rounds.some(r=>r.jk===t);
+const game=id=>S.games.find(g=>g.id===id)||{name:'?',rule:'',n:1};
+const val=()=>base(S.rounds.length)*(S.jk!=null?2:1);
+function open(from,t,skipUsed){ // was Team t ab Runde "from" höchstens noch holen kann
+ const n=act().length;let s=0,m=0;
+ for(let i=from;i<n;i++){s+=base(i);if(i<n-1)m=Math.max(m,base(i))}
+ return s+(S.joker&&!skipUsed&&!used(t)?m:0)}
+function pool(){const n=act().length,d=S.rounds.map(r=>r.g);
+ return S.rounds.length>=n?act().filter(g=>act().length<2||g.id!==d.at(-1)):act().filter(g=>!d.includes(g.id))}
+function counts(t){const c={};S.teams[t].players.forEach(p=>c[p.id]=0);S.rounds.forEach(r=>r.p[t].forEach(i=>c[i]++));return c}
+// Wer am seltensten dran war, kommt zuerst. Bei Gleichstand setzt aus, wer gerade gespielt hat.
+function pick(t,n){const c=counts(t),l=S.rounds.at(-1)?.p[t]||[];
+ return shuf(S.teams[t].players.map(p=>p.id)).sort((x,y)=>c[x]-c[y]||l.includes(x)-l.includes(y)).slice(0,n)}
+const pname=(t,id)=>S.teams[t].players.find(p=>p.id===id)?.name||'?';
+const per=g=>Math.min(g.n,...S.teams.map(t=>t.players.length));
+
+/* ---------- Speichern und Abgleich zwischen Geräten ---------- */
+const KEY='spiele-olympiade';let doc=null,live=false,busy=false,again=false,tm;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+async function push(){if(!doc||!live)return;if(busy){again=true;return}busy=true;
+ try{await doc.set(JSON.parse(JSON.stringify(S)))}catch{}busy=false;if(again){again=false;push()}}
+function save(){S.rev++;keep();clearTimeout(tm);tm=setTimeout(push,S.phase==='setup'?500:0)}
+async function link(){try{const db=await window.claude?.use?.('db');if(!db)return;doc=db.doc('olympiade/aktuell');
+ doc.onSnapshot(s=>{if(s.metadata?.fromCache)return;const first=!live;live=true;
+  const d=s.exists?s.data():null;
+  if(d&&d.v===1&&d.rev>S.rev){const old=S;S=JSON.parse(JSON.stringify(d));keep();
+   if(S.phase==='setup'&&old.phase==='setup'&&/^text$/.test(document.activeElement?.type))return;show(old,first)}
+  else if(first&&S.rev>(d?.rev||0))push()},()=>{})}catch{}}
+
+/* ---------- Ton ---------- */
+let ac,mute=false;try{mute=localStorage.getItem(KEY+'-ton')==='aus'}catch{}
+function tone(f,to,d=.1,type='triangle',v=.16,at=0){if(mute)return;try{ac=ac||new AudioContext();if(ac.state!=='running'){ac.resume().catch(()=>{});}
+ const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+const cluck=()=>{tone(520,900,.05,'sawtooth',.07);tone(850,420,.09,'sawtooth',.07,.05)},boing=()=>tone(180,480,.13,'sine',.2),
+ crack=()=>{tone(1800,200,.08,'square',.09);tone(1400,120,.12,'square',.09,.09)},fan=()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,i>2?.5:.15,'square',.07,i*.13));
+
+/* ---------- Zeichnungen ---------- */
+const svg=(b,v='0 0 100 100')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
+const HEN=svg(`<path d="M22 58Q2 50 6 24Q18 30 24 42Q22 26 32 20Q36 36 42 46Z" fill="#e9dcc3"/><g stroke="#ef8a17" stroke-width="5" stroke-linecap="round" fill="none"><path d="M52 90v14m-8 3 8-4 10 4M70 90v14m-8 3 8-4 10 4"/></g>
+<path d="M18 52Q26 96 62 95Q98 92 96 48Q96 14 78 14Q62 14 60 40Q40 52 18 52Z" fill="#fff"/><path d="M24 66Q34 95 62 95Q92 93 96 58Q84 82 60 82Q38 82 24 66Z" fill="#ecdfc6"/>
+<path d="M36 58Q54 50 66 62Q58 80 42 74Z" fill="#e2d2b1"/><path d="M66 18Q60 4 70 6Q74 -4 80 5Q90 0 88 16Q78 10 66 18Z" fill="#d4212f"/><path d="M95 30 114 37 95 43Z" fill="#ef8a17"/><path d="M92 43Q100 52 93 58Q86 52 92 43Z" fill="#d4212f"/><circle cx="83" cy="28" r="7" fill="#fff" stroke="#2b1608" stroke-width="2"/><circle cx="85" cy="29" r="3.2" fill="#2b1608"/>`,'0 -6 118 116');
+const MM=svg(`<path d="M8 24Q8 8 50 8Q92 8 92 24V62Q92 78 50 78Q8 78 8 62Z" fill="#fff"/><path d="M70 10Q92 12 92 24V62Q92 74 70 77Z" fill="#f3d9e2"/><ellipse cx="50" cy="22" rx="38" ry="11" fill="#fff" stroke="#f3d9e2" stroke-width="3"/><circle cx="36" cy="48" r="5" fill="#2b1608"/><circle cx="60" cy="48" r="5" fill="#2b1608"/><path d="M38 58Q48 70 58 58" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>`,'0 4 100 78');
+const FACE=['<path d="M40 62Q50 74 62 62" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>','<ellipse cx="51" cy="66" rx="7" ry="8" fill="#7a1c22"/>','<path d="M38 60H64Q62 76 51 76Q40 76 38 60Z" fill="#7a1c22"/><path d="M41 61H61V65H41Z" fill="#fff"/>','<path d="M40 68Q46 60 52 67T64 64" fill="none" stroke="#2b1608" stroke-width="4" stroke-linecap="round"/>'];
+const SKIN=['#ffe3c2','#e9b98a','#c98d5e','#fff0d9'];
+const fig=(t,id,w,c='')=>{const p=S.teams[t].players,i=Math.max(0,p.findIndex(x=>x.id===id)),k=i+t*2;
+ return `<div class="f ${c}" data-id="${id}" style="--w:${w};--t:var(--${'ab'[t]})">${svg(`<g stroke="#2b1608" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 100v16h-8M62 100v16h8M14 72Q2 66 4 52M86 72Q98 66 96 52"/></g><path d="M50 6C74 6 90 42 90 68C90 92 72 106 50 106S10 92 10 68C10 42 26 6 50 6Z" fill="${SKIN[k%4]}"/><path d="M72 18C84 34 90 52 90 68C90 92 72 106 50 106C42 106 34 104 28 101C66 98 82 66 72 18Z" fill="#00000016"/><path d="M20 38Q50 26 80 38L84 48Q50 36 16 48Z" fill="var(--t)"/><circle cx="39" cy="53" r="7" fill="#fff"/><circle cx="63" cy="53" r="7" fill="#fff"/><circle cx="${k%2?41:37}" cy="54" r="3.4" fill="#2b1608"/><circle cx="${k%2?65:61}" cy="54" r="3.4" fill="#2b1608"/>${FACE[k%4]}`,'0 0 100 120')}<b>${esc(pname(t,id))}</b></div>`};
+const cd=(x,y,r,c,s='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-26" width="34" height="52" rx="5" fill="#fff" stroke="#2b1608" stroke-width="3"/>${c?`<rect x="-12" y="-21" width="24" height="42" rx="3" fill="${c}"/>`:''}${s}</g>`;
+const heart='<path d="M0 13C-18 0-10-13 0-5C10-13 18 0 0 13Z" fill="#c2185b"/>',spade='<path d="M0-13C18 0 9 11 2 6L5 13H-5L-2 6C-9 11-18 0 0-13Z" fill="#2b1608"/>';
+const ICON=[[/kart|renn/i,'<path d="M12 60 24 46H46L54 36H64L68 50 90 56V68H12Z" fill="#c2185b"/><circle cx="48" cy="26" r="13" fill="#1450b8"/><path d="M48 21H62V31H50Z" fill="#cfe4ff"/><path d="M66 48 60 38" stroke="#2b1608" stroke-width="4"/><path d="M8 44H26V50H8Z" fill="#2b1608"/><g fill="#2b1608"><circle cx="26" cy="70" r="14"/><circle cx="76" cy="70" r="14"/></g><g fill="#fff"><circle cx="26" cy="70" r="5"/><circle cx="76" cy="70" r="5"/></g>'],
+[/dobble/i,'<circle cx="38" cy="42" r="32" fill="#fff" stroke="#2b1608" stroke-width="3"/><circle cx="66" cy="62" r="30" fill="#fff" stroke="#2b1608" stroke-width="3"/><circle cx="24" cy="32" r="7" fill="#1450b8"/><path d="M42 18 50 32H34Z" fill="#d9562c"/><rect x="20" y="50" width="12" height="12" fill="#f5b400"/><path d="M66 38l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1Z" fill="#c2185b"/><circle cx="58" cy="76" r="6" fill="#1450b8"/><rect x="74" y="68" width="11" height="11" fill="#d9562c"/>'],
+[/kniffel|würfel/i,'<g transform="rotate(-10 36 56)"><rect x="8" y="30" width="50" height="50" rx="10" fill="#fff" stroke="#2b1608" stroke-width="3"/><g fill="#2b1608"><circle cx="20" cy="42" r="5"/><circle cx="46" cy="42" r="5"/><circle cx="33" cy="55" r="5"/><circle cx="20" cy="68" r="5"/><circle cx="46" cy="68" r="5"/></g></g><g transform="rotate(16 72 38)"><rect x="54" y="18" width="38" height="38" rx="8" fill="#c2185b" stroke="#2b1608" stroke-width="3"/><g fill="#fff"><circle cx="64" cy="28" r="4"/><circle cx="73" cy="37" r="4"/><circle cx="82" cy="46" r="4"/></g></g>'],
+[/mau/i,cd(30,54,-18,'',heart)+cd(52,48,0,'',spade)+cd(74,54,18,'',heart)],
+[/memor/i,[0,1,2,3].map(i=>`<rect x="${i%2?53:9}" y="${i>1?53:9}" width="38" height="38" rx="6" fill="${i%3?'#1450b8':'#fff'}" stroke="#2b1608" stroke-width="3"/>`).join('')+'<g transform="translate(28 28)">'+heart+'</g><g transform="translate(72 72)">'+heart+'</g>'],
+[/4 ?gew|vier ?gew/i,'<rect x="6" y="14" width="88" height="70" rx="8" fill="#1450b8"/>'+[...Array(12)].map((_,i)=>`<circle cx="${19+i%4*21}" cy="${28+Math.floor(i/4)*21}" r="8" fill="${'wwwwwrywryry'[i]==='w'?'#fff':'wwwwwrywryry'[i]==='r'?'#e0322d':'#ffcf33'}"/>`).join('')],
+[/mallow/i,'<g transform="translate(8 14) scale(.84)">'+MM.replace(/<\/?svg[^>]*>/g,'').replace('fill="#fff"','fill="#fff" stroke="#2b1608" stroke-width="5"')+'</g>'],
+[/billard|pool/i,'<path d="M4 92 58 44" stroke="#a8692e" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="44" r="32" fill="#2b1608"/><circle cx="62" cy="40" r="15" fill="#fff"/><text x="62" y="48" text-anchor="middle" font-family="Figtree,Arial" font-size="23" font-weight="800" fill="#2b1608">8</text><ellipse cx="46" cy="24" rx="7" ry="4" fill="#fff8" transform="rotate(-35 46 24)"/>'],
+[/eier/i,'<path d="M8 66Q4 46 24 48Q28 30 48 38Q72 26 78 46Q98 48 92 66Q88 86 62 80Q44 92 30 80Q12 84 8 66Z" fill="#fff" stroke="#2b1608" stroke-width="3"/><circle cx="50" cy="60" r="16" fill="#ffb300"/><path d="M42 54Q46 48 52 49" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 28 64 6Q86 8 86 30L78 24 72 33 65 24Z" fill="#e9c9a0" stroke="#2b1608" stroke-width="3"/>'],
+[/uno/i,cd(28,56,-22,'#e0322d')+cd(43,48,-7,'#ffcf33')+cd(59,48,8,'#2a9a48')+cd(75,56,22,'#1450b8')],
+[/fifa|fu(ß|ss)ball|fc ?\d/i,'<circle cx="50" cy="50" r="40" fill="#fff" stroke="#2b1608" stroke-width="3"/><path d="M50 34 65 45 59 63H41L35 45Z" fill="#2b1608"/><path d="M50 34V12M65 45 86 38M59 63 72 82M41 63 28 82M35 45 14 38" stroke="#2b1608" stroke-width="3"/><g fill="#2b1608"><path d="M40 12H60L50 19Z"/><path d="M90 42V58L82 50Z"/><path d="M10 42V58L18 50Z"/><path d="M66 87 78 77 75 87Z"/><path d="M34 87 22 77 25 87Z"/></g>'],
+[/./,'<path d="M26 12H74V34Q74 58 50 60Q26 58 26 34Z" fill="#f5b400"/><path d="M26 20H10Q10 42 30 44M74 20H90Q90 42 70 44" fill="none" stroke="#f5b400" stroke-width="7"/><path d="M45 58H55V74H45Z" fill="#c98a00"/><rect x="28" y="74" width="44" height="14" rx="3" fill="#2b1608"/><path d="M60 12H74V34Q74 54 58 59Q66 40 60 12Z" fill="#0002"/>']];
+const icon=n=>svg((ICON.find(([r])=>r.test(n))||ICON.at(-1))[1]);
+$('hero').innerHTML=svg(`<ellipse cx="59" cy="150" rx="58" ry="9" fill="#0002"/><g transform="translate(0 -4)">${HEN.replace(/<\/?svg[^>]*>/g,'')}</g>${[[24,126,'#fff3dc'],[92,126,'#e9b98a'],[58,122,'#fff']].map(([x,y,c])=>`<path d="M${x} ${y-24}c12 0 19 17 19 28 0 12-8 19-19 19s-19-7-19-19c0-11 7-28 19-28Z" fill="${c}"/><path d="M${x+9} ${y-18}c7 7 10 16 10 22 0 12-8 19-19 19-4 0-8-1-11-3 17-1 24-18 20-38Z" fill="#0001"/>`).join('')}`,'0 -8 118 166');
+$('bg').innerHTML=`<rect width="1000" height="500" fill="#ffcf33"/>${[...Array(12)].map((_,i)=>`<path d="M500 210 ${Math.round(500+900*Math.cos(Math.PI+i*Math.PI/12))} ${Math.round(210+900*Math.sin(Math.PI+i*Math.PI/12))} ${Math.round(500+900*Math.cos(Math.PI+(i+.5)*Math.PI/12))} ${Math.round(210+900*Math.sin(Math.PI+(i+.5)*Math.PI/12))}Z" fill="#ffd95c"/>`).join('')}
+<path d="M0 190Q500 250 1000 190V320H0Z" fill="#f5b400"/>${[...Array(3)].map((_,r)=>[...Array(34)].map((_,i)=>{const x=i*30+(r%2)*15,y=214+r*24+22*Math.sin(Math.PI*x/1000);return `<ellipse cx="${x}" cy="${Math.round(y)}" rx="7" ry="10" fill="${['#e6a200','#fbe3a0','#eeb51f','#d99700'][(i*7+r*3)%4]}"/>`}).join('')).join('')}
+<path d="M0 290Q500 330 1000 290V500H0Z" fill="#d9562c"/><path d="M0 290Q500 330 1000 290V300Q500 340 0 300Z" fill="#fff"/><g fill="none" stroke="#ffffff88" stroke-width="3"><path d="M0 345Q500 388 1000 345M0 412Q500 456 1000 412"/></g>`;
+
+/* ---------- Einrichtung ---------- */
+const MODES=[['up','Steigend','Jedes Spiel zählt einen Punkt mehr als das vorige. Die letzten Spiele entscheiden.'],['step','Drei Stufen','Erst 1, dann 2, zum Schluss 3 Punkte pro Spiel. Einfach zu merken.'],['flat','Alle gleich','Jedes Spiel zählt 1 Punkt. Kann früh entschieden sein.']];
+function setup(){
+ $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team ${'AB'[i]}"><input type="text" class="tn" id="tn${i}" data-t="${i}" aria-label="Name Team ${i+1}" maxlength="24" value="${esc(t.name)}">${t.players.map((p,k)=>`<div class="pl"><input type="text" id="p-${p.id}" data-t="${i}" data-p="${p.id}" aria-label="Spieler ${k+1}" maxlength="16" value="${esc(p.name)}"><button type="button" data-delp="${p.id}" data-t="${i}" aria-label="${esc(p.name)} entfernen">✕</button></div>`).join('')}<button type="button" class="add" data-addp="${i}">Spieler hinzufügen</button></div>`).join('');
+ $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="90" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
+ $('past').hidden=!S.past.length;$('pastl').innerHTML=S.past.map(p=>`<li><b>${esc(p.d)}</b><span>${esc(p.n[0])} ${+p.s[0]} : ${+p.s[1]} ${esc(p.n[1])}</span></li>`).join('');
+ $('joker').checked=S.joker;$('sample').hidden=!S.sample;info()}
+function gaps(){const sl=act().reduce((a,g)=>a+per(g),0);return{sl,ok:S.teams.map(t=>t.players.length&&sl%t.players.length===0)}}
+function info(){const n=act().length,{sl,ok}=gaps();
+ $('gcount').textContent=`${n} von ${S.games.length} angehakt. Nur angehakte Spiele werden ausgelost.`;
+ $('fair').textContent=S.teams.map((t,i)=>{const k=t.players.length;if(!k)return `${t.name}: noch keine Spieler.`;const q=Math.floor(sl/k);return ok[i]?`${t.name}: jeder spielt ${q}-mal.`:`${t.name}: ${sl%k} von ${k} spielen ${q+1}-mal, die anderen ${q}-mal.`}).join(' ');
+ $('even').hidden=ok[0]&&ok[1];
+ $('modes').innerHTML=MODES.map(([k,t,d])=>{const v=[...Array(n)].map((_,i)=>base(i,n,k)),m=Math.max(1,...v);return `<label class="mo"><b><input type="radio" name="mode" id="mo-${k}" value="${k}" ${S.mode===k?'checked':''}>${t}</b><span>${d}</span><div class="bars">${v.map(x=>`<i style="height:${x/m*100}%">${n<17?x:''}</i>`).join('')}</div></label>`}).join('');
+ const good=n>0&&S.teams.every(t=>t.players.length);$('start').disabled=!good;
+ $('gotxt').textContent=good?`${n} Spiele, ${S.teams[0].players.length} gegen ${S.teams[1].players.length}`:'Es fehlen noch Spieler oder Spiele.'}
+$('setup').addEventListener('input',e=>{const x=e.target,g=S.games.find(g=>g.id===x.closest('.gr')?.dataset.g);
+ if(x.dataset.p){S.teams[x.dataset.t].players.find(p=>p.id===x.dataset.p).name=x.value;S.sample=false;$('sample').hidden=true}
+ else if(x.dataset.t)S.teams[x.dataset.t].name=x.value;
+ else if(x.classList.contains('nm')){g.name=x.value;x.closest('.gr').querySelector('.ic').innerHTML=icon(x.value)}
+ else if(x.classList.contains('ru'))g.rule=x.value;
+ else if(x.name==='mode')S.mode=x.value;
+ else if(x.id==='joker')S.joker=x.checked;
+ else if(g){g.on=x.checked;x.closest('.gr').classList.toggle('off',!g.on)}
+ save();x.name==='mode'?0:info()});
+$('setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=S.games.find(g=>g.id===b.closest('.gr')?.dataset.g);let f;
+ if(b.dataset.addp){const p=P('');S.teams[b.dataset.addp].players.push(p);f='p-'+p.id}
+ else if(b.dataset.delp){const t=S.teams[b.dataset.t];t.players=t.players.filter(p=>p.id!==b.dataset.delp)}
+ else if(b.dataset.n){g.n=Math.max(1,Math.min(8,g.n+ +b.dataset.n));g.max=Math.max(g.max,g.n);b.parentNode.querySelector('span').textContent=g.n+' pro Team';save();info();return}
+ else if(b.classList.contains('x'))return ask('Spiel löschen?',`„${g.name||'Ohne Namen'}“ verschwindet aus der Liste. Wenn es nur heute nicht dran sein soll, reicht es, den Haken wegzunehmen.`,'Löschen',()=>{S.games=S.games.filter(x=>x!==g);save();setup()});
+ else if(b.id==='addg'){const n=G('',1,2,'');S.games.push(n);f='gn-'+n.id}
+ else if(b.id==='mix'){const a=shuf(S.teams.flatMap(t=>t.players)),h=Math.ceil(a.length/2);S.teams[0].players=a.slice(0,h);S.teams[1].players=a.slice(h)}
+ else if(b.id==='even')return even();
+ else if(b.id==='start')return begin();else return;
+ save();setup();if(f)$(f).focus()});
+function even(){const [a,b]=S.teams.map(t=>t.players.length);if(!a||!b)return;const gs=act(),lim=Math.min(a,b),cap=g=>Math.min(g.max,lim),lo=gs.length,hi=gs.reduce((s,g)=>s+cap(g),0);
+ gs.forEach(g=>g.n=Math.min(g.n,lim));let sl=gs.reduce((s,g)=>s+g.n,0),best=null;
+ for(let T=lo;T<=Math.max(hi,sl);T++)if(T%a===0&&T%b===0&&(best===null||Math.abs(T-sl)<=Math.abs(best-sl)))best=T;
+ if(best===null)return ask('Geht nicht ganz auf',`Mit ${a} gegen ${b} Spielern und ${lo} Spielen gibt es keine Verteilung, bei der alle gleich oft drankommen. Der Unterschied bleibt aber bei höchstens einem Einsatz. Ein Spiel mehr oder weniger kann helfen.`,'Alles klar',()=>{},true);
+ while(sl<best){const g=shuf(gs.filter(g=>g.n<cap(g))).sort((x,y)=>x.n-y.n)[0];if(!g)break;g.n++;sl++}
+ while(sl>best){const g=shuf(gs.filter(g=>g.n>1)).sort((x,y)=>y.n-x.n)[0];if(!g)break;g.n--;sl--}
+ save();setup()}
+function begin(){const old=S;S={...S,phase:'ready',rounds:[],cur:null,jk:null,start:rnd(2)};
+ S.teams.forEach((t,i)=>{t.name=t.name.trim()||'Team '+(i+1);t.players.forEach((p,k)=>p.name=p.name.trim()||'Spieler '+(k+1))});save();boing();show(old)}
+function ask(h,p,y,fn,solo){$('dh').textContent=h;$('dp').textContent=p;$('dy').textContent=y;$('dn').hidden=!!solo;$('dy').onclick=()=>{$('dlg').close();fn()};$('dlg').showModal()}
+$('dn').onclick=()=>$('dlg').close();
+
+/* ---------- Bühne ---------- */
+let tok=0,running=false,fast=false,wake=null;
+const wait=(ms,t)=>new Promise((r,j)=>{const end=()=>{clearTimeout(id);t===tok?r():j('x')};const id=setTimeout(end,fast?0:ms);wake=end});
+const an=(el,k,o)=>el.animate(k,{duration:300,fill:'both',easing:'ease-out',...o,...(fast?{duration:1,delay:0}:{})});
+const say=t=>{const e=$('say');if(e)e.textContent=t};
+const pts=n=>n===1?'1 Punkt':n+' Punkte';
+
+function show(old,first){
+ const on=S.phase!=='setup';$('stage').hidden=!on;$('setup').hidden=on;tok++;running=false;fast=false;
+ if(!on)return setup();
+ const same=old&&old.rounds.length===S.rounds.length&&!first,mv=!calm.matches;
+ board();
+ if(mv&&same&&old.phase==='ready'&&S.phase==='game')return play(aniGame);
+ if(mv&&same&&S.phase==='play'&&(old.phase==='game'||old.phase==='play'))return play(aniPlayers);
+ view();ctl();
+ if(old&&!first&&old.phase==='play'&&S.rounds.length>old.rounds.length){const w=S.rounds.at(-1).w;fan();if(mv){an($('p'+w),[{transform:'scale(1)'},{transform:'scale(1.6) rotate(-6deg)'},{transform:'scale(1)'}],{duration:700});confetti(S.phase==='end'?90:36,w)}}}
+async function play(f){const t=tok;running=true;ctl();try{await f(t)}catch(e){if(e!=='x'){console.error(e)}if(t!==tok)return}if(t!==tok)return;running=false;fast=false;view();ctl()}
+
+function board(){const s=score(),n=act().length,i=S.rounds.length;
+ [0,1].forEach(t=>{$('n'+t).textContent=S.teams[t].name;$('p'+t).textContent=s[t]});
+ $('mid').innerHTML=S.phase==='end'?`<span class="d">Ende</span>nach ${i} Spielen`:`<span>${i>=n?'Stechen':`Spiel ${i+1} von ${n}`}</span><span class="d">${pts(val())}</span>${S.jk!=null?'<span>Joker, zählt doppelt</span>':''}`;
+ $('tl').innerHTML=[...Array(Math.max(n,i+(S.phase==='end'?0:1)))].map((_,k)=>{const r=S.rounds[k];return r?`<span class="${'AB'[r.w]}">${r.val}<small>${esc(game(r.g).name)}</small></span>`:`<span ${k===i&&S.phase!=='end'?'class="now"':''}>${k===i?val():base(k)}<small>${k===i&&S.cur?.g&&!running&&S.phase==='play'?esc(game(S.cur.g).name):'?'}</small></span>`}).join('')}
+function status(){const s=score(),i=S.rounds.length,n=act().length,l=s[0]===s[1]?-1:+(s[1]>s[0]),N=t=>S.teams[t].name;
+ if(i>=n)return 'Gleichstand! Ein Spiel entscheidet alles.';
+ if(!i)return `${n} Spiele warten. Welches Ei erwischt das Huhn?`;
+ if(l<0)return 'Gleichstand. Das Huhn ist nervös.';
+ const lead=s[l]-s[1-l];
+ if(lead>open(i,1-l))return `${N(l)} ist nicht mehr einzuholen. Ihr könnt trotzdem weiterspielen.`;
+ if(i===n-1)return `Letztes Spiel. ${lead<base(i)?'Wer gewinnt, holt die Olympiade.':'Für '+N(1-l)+' ist noch ein Stechen drin.'}`;
+ if(lead+val()>open(i+1,1-l,S.jk===1-l))return `Matchball für ${N(l)}!`;
+ return `${N(l)} führt mit ${pts(lead)}. ${open(i,0,true)} sind noch zu holen.`}
+const SH=['#fff3dc','#e9b98a','#fff','#f7d3b0','#d8e6ea'];
+function eggs(){const p=pool(),r=$('arena').getBoundingClientRect(),W=r.width*.94,H=r.height*.8;let e=30;
+ for(let x=30;x<340;x+=2){const c=Math.floor((W+x*.16)/(x*1.16));if(c&&Math.ceil(p.length/c)*x*1.62+x*.3<=H)e=x}
+ return `<div class="eggs" style="--e:${e}px">${p.map(g=>`<div class="egg" data-g="${g.id}" style="--s:${SH[S.games.indexOf(g)%5]};--k:${Math.min(.19,1.55/Math.max(...g.name.split(/\s+/).map(w=>w.length))).toFixed(3)}">${esc(g.name)}</div>`).join('')}</div>`}
+const gc=(c='')=>{const g=game(S.cur.g);return `<div class="gc ${c}">${icon(g.name)}<div><div class="d">${esc(g.name)}</div><p>${esc(g.rule)}</p></div></div>`};
+const lines=(w,ids)=>`<div class="row">${[0,1].map(t=>`<div class="side">${(ids?ids[t]:S.teams[t].players.map(p=>p.id)).map(id=>fig(t,id,w,ids?'jump':'')).join('')}</div>`).join(ids?'<span class="vs d">gegen</span>':'')}</div>`;
+const fw=(k,h)=>{const r=$('arena').getBoundingClientRect(),W=r.width*.44,H=r.height*h;let w=26;for(let x=26;x<260;x+=2){const c=Math.floor(W/(x+r.width*.01));if(c&&Math.ceil(k/c)*(x*1.5+6)<=H)w=x}return w+'px'};
+const most=()=>Math.max(...S.teams.map(t=>t.players.length));
+function view(){const L=$('lay');
+ if(S.phase==='ready')L.innerHTML=`<div id="say" class="d">${esc(status())}</div>${eggs()}`,henAt();
+ else if(S.phase==='game')L.innerHTML=gc()+`<div id="say" class="d">Und wer muss ran?</div>`+lines(fw(most(),.34));
+ else if(S.phase==='play')L.innerHTML=gc('sm')+lines(fw(Math.max(...S.cur.p.map(a=>a.length)),.5),S.cur.p)+`<div id="say" class="d">${esc(S.teams[(S.start+S.rounds.length)%2].name)} fängt an</div>`;
+ else if(S.phase==='end'){const s=score(),w=+(s[1]>s[0]),pt={};S.rounds.forEach(r=>r.p[r.w].forEach(id=>pt[id]=(pt[id]||0)+r.val));
+  const top=Math.max(...Object.values(pt)),best=[0,1].flatMap(t=>S.teams[t].players.filter(p=>pt[p.id]===top).map(p=>p.name));
+  L.innerHTML=`<div id="say" class="d" style="background:none;color:var(--ink);font-size:clamp(28px,min(12cqh,7.5cqw),120px)">${esc(S.teams[w].name)} gewinnt!</div><div class="side" style="flex:none">${S.teams[w].players.map(p=>fig(w,p.id,fw(S.teams[w].players.length,.46),'jump')).join('')}</div><p class="stats">${s[w]} zu ${s[1-w]}. An den meisten Punkten beteiligt: ${esc(best.join(', '))} (${top}).</p>`}}
+function henAt(){const e=document.querySelector('.egg');if(!e)return;const h=document.createElement('div');h.id='hen';$('lay').append(h);h.innerHTML=HEN;const w=e.offsetWidth*.62;h.style.width=w+'px';to(h,on(e,h));return h}
+// Position, bei der "el" oben auf "e" sitzt
+function on(e,el){const a=$('arena').getBoundingClientRect(),r=e.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;return[r.left-a.left+(r.width-w)/2,r.top-a.top-h*.9]}
+const to=(el,p)=>{el._p=p;el.style.transform=`translate(${p[0]}px,${p[1]}px)`};
+function hop(el,p,d,flip){const o=el._p||p,h=Math.min(90,40+Math.abs(p[0]-o[0])*.25),s=flip&&p[0]<o[0]?' scaleX(-1)':'';
+ an(el,[{transform:`translate(${o[0]}px,${o[1]}px)${s}`,easing:'ease-out'},{transform:`translate(${(o[0]+p[0])/2}px,${Math.min(o[1],p[1])-h}px) rotate(${p[0]<o[0]?-14:14}deg)${s}`,easing:'ease-in'},{transform:`translate(${p[0]}px,${p[1]}px)${s}`}],{duration:d});el._p=p}
+const squash=e=>an(e,[{transform:'scale(1)'},{transform:'scale(1.12,.84)',offset:.4},{transform:'scale(1)'}],{duration:220});
+const some=a=>a[rnd(a.length)];
+
+async function aniGame(t){const L=$('lay');L.innerHTML=`<div id="say" class="d">Das Huhn hat das Wort …</div>${eggs()}`;
+ const hen=henAt(),E=[...L.querySelectorAll('.egg')],goal=E.find(e=>e.dataset.g===S.cur.g);let last=E[0];
+ const jump=async(e,d)=>{hop(hen,on(e,hen),d,true);await wait(d,t);squash(e);cluck();last=e};
+ if(E.length>1){const k=13;for(let i=0;i<k;i++){const o=E.filter(e=>e!==last&&(i<k-1||e!==goal));if(o.length)await jump(some(o),150+Math.pow(i/k,2.4)*430)}
+  if(Math.random()<.45){say('Das hier? …');await wait(900,t);say('Nee, doch nicht!');}
+  await jump(goal,620)}
+ say(some(['Boooock!','Volltreffer!','Das wird gebrütet!','Gack-gack-gack!']));
+ an(hen,[0,1,2,3,4].map(i=>({transform:`translate(${hen._p[0]}px,${hen._p[1]-(i%2?22:0)}px) rotate(${i%2?-10:8}deg)`})),{duration:800});[0,.2,.4].forEach(()=>cluck());await wait(850,t);
+ E.filter(e=>e!==goal).forEach((e,i)=>an(e,[{transform:'none'},{transform:`translate(${rnd(200)-100}px,${innerHeight}px) rotate(${rnd(720)-360}deg)`}],{duration:700,delay:i*35,easing:'ease-in'}));
+ hop(hen,[$('arena').offsetWidth+80,20],800,true);await wait(800,t);
+ const g0=goal.getBoundingClientRect();
+ L.innerHTML=`<div class="big"><i></i><i></i></div>`;const big=L.firstChild,b=big.getBoundingClientRect();
+ an(big,[{transform:`translate(${g0.left+g0.width/2-b.left-b.width/2}px,${g0.top+g0.height/2-b.top-b.height/2}px) scale(${g0.width/b.width})`},{transform:'none'}],{duration:600});boing();await wait(700,t);
+ for(let i=0;i<3;i++){an(big,[0,-1,1,-1,1,0].map(x=>({transform:`rotate(${x*(5+i*5)}deg)`})),{duration:380});tone(160+i*80,140+i*80,.12,'square',.08);await wait(560,t)}
+ crack();const[a,c]=big.children;an(a,[{transform:'none'},{transform:'translate(-30%,-190%) rotate(-140deg)'}],{duration:700});an(c,[{transform:'none',opacity:1},{transform:'translateY(170%)',opacity:1}],{duration:600,easing:'ease-in'});
+ await wait(200,t);L.innerHTML=gc();an(L.firstChild,[{transform:'scale(.1) rotate(-25deg)'},{transform:'scale(1.15) rotate(4deg)',offset:.6},{transform:'none'}],{duration:650});fan();confetti(40);board();await wait(1500,t)}
+
+async function aniPlayers(t){const L=$('lay');L.innerHTML=gc('sm')+`<div id="say" class="d">Marshmallow-Alarm!</div>`+lines(fw(most(),.46));
+ const T=[0,1].map(k=>[...L.querySelectorAll('.side')[k].children]),W=T[0][0].offsetWidth,n=S.cur.p[0].length;
+ for(let k=0;k<n;k++){
+  if(n>1)say(k?some(['Und dazu kommt …','Noch einer!','Der Nächste, bitte!']):'Marshmallow-Alarm!');
+  const M=[0,1].map(x=>{const m=document.createElement('div');m.className='mm';m.innerHTML=MM;m.style.width=W*.5+'px';L.append(m);to(m,[x?$('arena').offsetWidth-W*.6:W*.1,-W]);return m});
+  const goal=[0,1].map(x=>T[x].find(f=>f.dataset.id===S.cur.p[x][k])),free=[0,1].map(x=>T[x].filter(f=>!S.cur.p[x].slice(0,k).includes(f.dataset.id))),last=[];
+  const steps=k?6:10;
+  for(let i=0;i<=steps;i++){const d=i===steps?560:170+Math.pow(i/steps,2)*330;
+   [0,1].forEach(x=>{const o=free[x].filter(f=>f!==last[x]&&(i!==steps-1||f!==goal[x]));last[x]=i===steps?goal[x]:some(o.length?o:free[x]);
+    const p=on(last[x],M[x]);p[1]+=W*.12;hop(M[x],p,d)});
+   await wait(d,t);boing();last.forEach(squash)}
+  goal.forEach(f=>an(f,[{transform:'none'},{transform:'translateY(-22%) rotate(-8deg)'},{transform:'none'},{transform:'translateY(-14%) rotate(8deg)'},{transform:'none'}],{duration:700}));fan();await wait(850,t)}
+ const out=[0,1].flatMap(x=>T[x].filter(f=>!S.cur.p[x].includes(f.dataset.id)));
+ if(out.length){say(some(['Der Rest darf anfeuern.','Die anderen holen Getränke.','Glück gehabt, Pause für den Rest.']));tone(500,90,.6,'sine',.16);out.forEach((f,i)=>an(f,[{transform:'none'},{transform:`rotate(${i%2?82:-82}deg)`,opacity:.55}],{duration:500,delay:i*70,easing:'ease-in'}));await wait(1500,t)}else await wait(500,t)}
+
+function confetti(n,w){const L=$('arena'),c=['#c2185b','#1450b8','#fff','#2b1608','#ffcf33'];for(let i=0;i<n;i++){const e=document.createElement('span');e.className='cf';e.style.background=c[i%5];e.style.left=(w===0?rnd(50):w===1?50+rnd(50):rnd(100))+'%';e.style.top='-5%';L.append(e);
+ e.animate([{transform:'none'},{transform:`translate(${rnd(240)-120}px,${L.offsetHeight*1.15}px) rotate(${rnd(1400)-700}deg)`}],{duration:1400+rnd(1800),delay:rnd(500),easing:'cubic-bezier(.3,.2,.7,1)',fill:'backwards'}).finished.then(()=>e.remove(),()=>e.remove())}}
+
+function ctl(){const b=(id,t,c='')=>`<button type="button" data-a="${id}" class="${c}">${t}</button>`,s=score(),i=S.rounds.length,n=act().length;let h='';
+ if(running)h=b('skip','Überspringen');
+ else{
+  if(S.phase==='ready'){const l=s[0]===s[1]?-1:+(s[0]>s[1]);
+   h=b('game','Spiel auslosen','main');
+   if(S.jk!=null)h+=b('nojk','Joker zurücknehmen');else if(S.joker&&l>=0&&!used(l)&&i<n-1)h+=b('jk'+l,`Joker für ${esc(S.teams[l].name)}`,'win '+'AB'[l])}
+  if(S.phase==='game')h=b('players','Spieler auslosen','main')+b('regame','Anderes Spiel');
+  if(S.phase==='play')h=[0,1].map(t=>b('w'+t,`${esc(S.teams[t].name)} gewinnt`,'main win '+'AB'[t])).join('')+b('players','Andere Spieler');
+  if(S.phase==='end')h=b('again','Neue Olympiade','main');
+  if(i||S.phase!=='ready')h+=b('undo','Zurück','quiet');
+  if(S.phase!=='end')h+=b('quit','Einstellungen','quiet')}
+ h+=b('mute',mute?'Ton an':'Ton aus','quiet');if(S.phase!=='play'&&document.fullscreenEnabled&&!document.fullscreenElement)h+=b('full','Vollbild','quiet');
+ $('ctl').innerHTML=h}
+function act2(a){const old=S,o=c=>{S={...S,...c};save();show(old)};
+ if(a==='skip'){fast=true;document.getAnimations().forEach(x=>{try{x.finish()}catch{}});wake?.();return}
+ if(a==='mute'){mute=!mute;try{localStorage.setItem(KEY+'-ton',mute?'aus':'an')}catch{}return ctl()}
+ if(a==='full')return document.documentElement.requestFullscreen().catch(()=>{});
+ if(running)return;
+ if(a==='game')o({phase:'game',cur:{g:some(pool()).id,p:null}});
+ if(a==='regame')o({phase:'ready',cur:null});
+ if(a==='players'){const n=per(game(S.cur.g));o({phase:'play',cur:{...S.cur,p:[pick(0,n),pick(1,n)]}})}
+ if(a[0]==='j')o({jk:+a[2]});if(a==='nojk')o({jk:null});
+ if(/^w\d/.test(a)&&S.phase==='play'){const rounds=[...S.rounds,{g:S.cur.g,p:S.cur.p,w:+a[1],val:val(),jk:S.jk}],s=rounds.reduce((x,r)=>(x[r.w]+=r.val,x),[0,0]);
+  const end=rounds.length>=act().length&&s[0]!==s[1];
+  o({rounds,cur:null,jk:null,phase:end?'end':'ready',past:end?[{d:new Date().toLocaleDateString('de-DE'),n:S.teams.map(t=>t.name),s},...S.past].slice(0,30):S.past})}
+ if(a==='undo'){if(S.phase==='play')o({phase:'game',cur:{...S.cur,p:null}});else if(S.phase==='game')o({phase:'ready',cur:null});
+  else if(S.rounds.length){const r=S.rounds.at(-1);o({rounds:S.rounds.slice(0,-1),cur:{g:r.g,p:r.p},jk:r.jk,phase:'play',past:S.phase==='end'?S.past.slice(1):S.past})}}
+ if(a==='again')o({phase:'setup',rounds:[],cur:null,jk:null});
+ if(a==='quit'){const f=()=>o({phase:'setup',rounds:[],cur:null,jk:null});S.rounds.length?ask('Olympiade abbrechen?','Der Punktestand geht verloren. Teams und Spiele bleiben gespeichert.','Abbrechen und zu den Einstellungen',f):f()}}
+$('dn').textContent='Doch nicht';
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act2(b.dataset.a)});
+addEventListener('keydown',e=>{if($('stage').hidden||$('dlg').open||e.repeat||e.target.closest?.('button,input'))return;
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();if(running)return act2('skip');const m={ready:'game',game:'players'}[S.phase];if(m)act2(m)}});
+document.addEventListener('fullscreenchange',()=>{if(!$('stage').hidden)ctl()});
+let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('stage').hidden&&!running)view()},120)});ro.observe($('arena'));
+
+const hot=window.claude?.hot;
+function start(d){let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch{}
+ for(const x of[l,d?.S])if(x?.v===1&&x.rev>=S.rev)S=x;show(null,true);link()}
+hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
