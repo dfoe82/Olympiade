@@ -43,10 +43,12 @@ input[type=text]{font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);bac
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 38px}
 .gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end;margin-bottom:12px}
 #games{background:#fff;border-radius:20px;padding:6px clamp(10px,2vw,22px)}
-.gr{display:grid;grid-template-columns:44px 52px minmax(0,1fr) minmax(0,1.6fr) auto 44px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eee2c0}
+.gr{display:grid;grid-template-columns:44px 52px minmax(0,1fr) minmax(0,1.6fr) 44px auto 44px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eee2c0}
 .gr:last-child{border:0}.gr.off>:not(:first-child):not(.x){opacity:.4}
 .gr svg{width:52px;height:52px;display:block}
-.gr .x{border-color:#e6d6ab}
+.gr .x,.gr .fx{border-color:#e6d6ab}.gr .fx{padding:0;display:grid;place-items:center}.gr .fx svg{width:24px;height:24px;fill:#fff;stroke:#8a6a3a;stroke-width:1.8;stroke-linejoin:round}.fx[aria-pressed=true]{background:var(--bg);border-color:var(--ink)}.fx[aria-pressed=true] svg{fill:var(--ink);stroke:var(--ink)}
+.all{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 10px}.all button{min-height:44px}
+#party{align-items:center}#party .st button{border-color:var(--ink)}#party>span{flex:1 1 200px}#party{flex-wrap:wrap}
 .gr .ck{width:44px;height:44px;display:grid;place-items:center}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(--ink);flex:none}
 .st{display:flex;align-items:center;gap:4px;font-weight:800;white-space:nowrap}
@@ -75,7 +77,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 #go button{background:var(--bg);font-size:18px;min-height:52px;flex:none}
 @media(max-width:760px){
  .gr{grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:6px 8px}.gr svg{width:44px;height:44px}
- .gr .ru{grid-column:2/-1;grid-row:2}.gr .st{grid-column:2/-1;grid-row:3}.gr .x{grid-column:4;grid-row:1}
+ .gr .ru{grid-column:2/-1;grid-row:2}.gr .st{grid-column:2/4;grid-row:3}.gr .fx{grid-column:4;grid-row:3}.gr .x{grid-column:4;grid-row:1}
  #modes{grid-template-columns:minmax(0,1fr)}
  .team input{padding:0 8px}
 }
@@ -91,16 +93,18 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
   <h2>Modus</h2>
   <div id="kind">
    <label class="mo"><b><input type="radio" name="kind" id="ki-free" value="free">Freie Olympiade</b><span>Anzahl der Spiele, Punkte und Joker legst du selbst fest.</span></label>
-   <label class="mo"><b><input type="radio" name="kind" id="ki-show" value="show">Große Show</b><span>15 Spiele, das erste zählt 1 Punkt, das letzte 15. Wer 61 Punkte hat, gewinnt sofort. Alle im Team kommen gleich oft dran.</span></label>
+   <label class="mo"><b><input type="radio" name="kind" id="ki-show" value="show">Große Show</b><span>15 Spiele, zufällig aus allen angehakten. Das erste zählt 1 Punkt, das letzte 15. Wer 61 Punkte hat, gewinnt sofort. Alle im Team kommen gleich oft dran.</span></label>
   </div>
   <h2 id="th">Teams</h2>
   <section id="teams" aria-label="Teams"></section>
   <div class="bar"><button id="mix" type="button">Spieler neu auf die Teams verteilen</button><span id="sample">Die Namen sind Beispiele, einfach überschreiben.</span></div>
 
   <div class="gh"><div><h2>Spiele</h2><p id="gcount"></p></div><div class="bar" style="margin:0"><button id="ideas" class="main" type="button">Spiele zufällig vorschlagen</button><button id="stock" type="button">Spielevorrat</button></div></div>
+  <div class="all"><button type="button" id="allon">Alle anhaken</button><button type="button" id="alloff">Alle abhaken</button><span>Mit Stern ist ein Spiel auf jeden Fall dabei.</span></div>
   <section id="games" aria-label="Spiele"></section>
+  <div class="opt" id="party"><input type="checkbox" id="partc"><span><b><label for="partc">Nur einen Teil spielen.</label></b> Beim Start wird aus den angehakten Spielen zufällig ausgelost.</span><div class="st"><button type="button" id="pless" aria-label="weniger Spiele">−</button><span id="pnum"></span><button type="button" id="pmore" aria-label="mehr Spiele">+</button></div></div>
   <div class="bar"><button id="addg" type="button">Spiel hinzufügen</button><button id="fit" type="button" class="main">Auf 15 Spiele bringen</button><p id="fair"></p><button id="even" type="button">Einsätze ausgleichen</button></div>
-  <section id="mat" hidden><h2>Material für heute</h2><ul id="matl"></ul></section>
+  <section id="mat" hidden><h2 id="math">Material für heute</h2><ul id="matl"></ul></section>
 
   <h2>Punkte</h2>
   <p id="showp">Spiel 1 zählt 1 Punkt, Spiel 15 zählt 15. Zusammen sind das 120 Punkte. Bei 60 zu 60 entscheidet ein Stechen.</p>
@@ -228,7 +232,7 @@ dialog::backdrop{background:#2b1608aa}dialog p{margin:10px 0 18px}dialog div{dis
 
 <script>
 {
-const VERSION='1.8.1'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
+const VERSION='1.9.0'; // bei jedem Update hochzählen, daran erkennt die App eine neue Fassung
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.floor(Math.random()*n),uid=()=>Math.random().toString(36).slice(2,9);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -346,7 +350,10 @@ s:'<path d="M50 14V84M28 88H72" stroke="#2b1608" stroke-width="6" stroke-linecap
 t:'<rect x="42" y="4" width="16" height="14" rx="3" fill="#2b1608"/><path d="M78 20 88 30" stroke="#2b1608" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="56" r="37" fill="#d9562c"/><circle cx="50" cy="56" r="28" fill="#fff"/><path d="M50 56V34M50 56 64 64" stroke="#2b1608" stroke-width="6" stroke-linecap="round"/>'};
 
 /* ---------- Regeln ---------- */
-const act=()=>S.games.filter(g=>g.on&&g.name.trim());
+// Während der Olympiade gelten nur die beim Start gezogenen Spiele (S.sel: Kennung -> Spieler pro Team)
+const running0=()=>S.phase!=='setup'&&S.sel;
+const act=()=>S.games.filter(g=>running0()?g.id in S.sel:g.on&&g.name.trim());
+const plan=()=>S.show?15:S.part?Math.min(S.part,act().length):act().length,partial=()=>act().length>plan();
 const base=(i,n=act().length,m=S.mode)=>i>=n?1:m==='up'?i+1:m==='step'?1+Math.floor(i*3/n):1;
 const score=()=>S.rounds.reduce((a,r)=>(a[r.w]+=r.val,a),[0,0]);
 const used=t=>S.rounds.some(r=>r.jk===t);
@@ -363,7 +370,7 @@ function counts(t){const c={};S.teams[t].players.forEach(p=>c[p.id]=0);S.rounds.
 function pick(t,n){const c=counts(t),l=S.rounds.at(-1)?.p[t]||[];
  return shuf(S.teams[t].players.map(p=>p.id)).sort((x,y)=>c[x]-c[y]||l.includes(x)-l.includes(y)).slice(0,n)}
 const pname=(t,id)=>S.teams[t].players.find(p=>p.id===id)?.name||'?';
-const per=g=>Math.min(g.n,...S.teams.map(t=>t.players.length));
+const per=g=>Math.min(running0()&&S.sel[g.id]||g.n,...S.teams.map(t=>t.players.length));
 
 /* ---------- Speichern und Abgleich zwischen Geräten ---------- */
 const KEY='spiele-olympiade';let doc=null,live=false,stored=false,local=true,busy=false,again=false,tm;
@@ -460,7 +467,7 @@ $('bg').innerHTML=`<rect width="1000" height="500" fill="#ffcf33"/>${[...Array(1
 const MODES=[['up','Steigend','Jedes Spiel zählt einen Punkt mehr als das vorige. Die letzten Spiele entscheiden.'],['step','Drei Stufen','Erst 1, dann 2, zum Schluss 3 Punkte pro Spiel. Einfach zu merken.'],['flat','Alle gleich','Jedes Spiel zählt 1 Punkt. Kann früh entschieden sein.']];
 function setup(){
  $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team ${'AB'[i]}"><input type="text" class="tn" id="tn${i}" data-t="${i}" aria-label="Name Team ${i+1}" maxlength="24" value="${esc(t.name)}">${t.players.map((p,k)=>`<div class="pl"><input type="text" id="p-${p.id}" data-t="${i}" data-p="${p.id}" aria-label="Spieler ${k+1}" maxlength="16" value="${esc(p.name)}"><button type="button" data-delp="${p.id}" data-t="${i}" aria-label="${esc(p.name)} entfernen">✕</button></div>`).join('')}<button type="button" class="add" data-addp="${i}">Spieler hinzufügen</button></div>`).join('');
- $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name,g.k)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="170" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
+ $('games').innerHTML=S.games.map(g=>`<div class="gr ${g.on?'':'off'}" data-g="${g.id}"><label class="ck"><input type="checkbox" id="on-${g.id}" ${g.on?'checked':''} aria-label="${esc(g.name)} spielen"></label><span class="ic">${icon(g.name,g.k)}</span><input type="text" class="nm" id="gn-${g.id}" maxlength="24" value="${esc(g.name)}" placeholder="Name des Spiels" aria-label="Name des Spiels"><input type="text" class="ru" id="gr-${g.id}" maxlength="170" value="${esc(g.rule)}" placeholder="So wird gewertet" aria-label="Wertung"><button type="button" class="fx" data-fix aria-pressed="${!!g.fix}" title="Auf jeden Fall dabei" aria-label="${esc(g.name)} auf jeden Fall dabei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15 9l7 .8-5.200 4.800 1.500 7L12 18l-6.300 3.600 1.500-7L2 9.800 9 9Z"/></svg></button><div class="st"><button type="button" data-n="-1" aria-label="weniger Spieler">−</button><span>${g.n} pro Team</span><button type="button" data-n="1" aria-label="mehr Spieler">+</button></div><button type="button" class="x" aria-label="${esc(g.name)} löschen">✕</button></div>`).join('');
  $('past').hidden=!S.past.length;$('pastl').innerHTML=S.past.map(p=>`<li><b>${esc(p.d)}</b><span>${esc(p.n[0])} ${+p.s[0]} : ${+p.s[1]} ${esc(p.n[1])}</span></li>`).join('');
  $('anis').innerHTML=[['Spiel auslosen',GA],['Spieler auslosen',PA]].map(([h,l])=>`<div><h3>${h}</h3>${Object.entries(l).map(([k,n])=>`<div class="ar"><label><input type="checkbox" id="an-${k}" data-an="${k}" ${(S.off||[]).includes(k)?'':'checked'}>${n}</label>${calm.matches?'':`<button type="button" data-show="${k}" aria-label="${n} ansehen">Ansehen</button>`}</div>`).join('')}</div>`).join('');
  $('joker').checked=S.joker;$('early').checked=!!S.early;$('fun').checked=!!S.fun;$('packc').checked=!!S.pack;samples();$('ki-'+(S.show?'show':'free')).checked=true;['modes','earlyl'].forEach(i=>$(i).hidden=!!S.show);$('joker').closest('label').hidden=!!S.show;$('showp').hidden=!S.show;note();info()}
@@ -468,14 +475,15 @@ let demoSk=0;
 function samples(neu){if(neu||!demoSk)demoSk=newSk();$('packs').hidden=!S.pack;$('packs').innerHTML=S.pack?Object.keys(PACKS).filter(k=>k!=='ei').map((k,i)=>`<div>${art(k,PCOL[i%5])}</div>`).join(''):'';$('funs').hidden=!S.fun;$('funs').innerHTML=S.fun?[0,1,2,3,4,5].map(k=>`<div class="${k<3?'A':'B'}">${look(demoSk,k)}</div>`).join(''):''}
 function note(){$('sample').textContent=S.sample?'Die Namen sind Beispiele, einfach überschreiben.':local||live?'Gespeichert. Die Spieler bleiben, bis du sie änderst.':'Dieser Browser speichert nichts. Privaten Modus ausschalten, sonst sind die Namen nach dem Schließen weg.'}
 function gaps(){const sl=act().reduce((a,g)=>a+per(g),0);return{sl,ok:S.teams.map(t=>t.players.length&&sl%t.players.length===0)}}
-function info(){const n=act().length,{sl,ok}=gaps();
- $('gcount').textContent=`${n} von ${S.games.length} angehakt. Nur angehakte Spiele werden ausgelost.`;
- $('fair').textContent=S.teams.map((t,i)=>{const k=t.players.length;if(!k)return `${t.name}: noch keine Spieler.`;const q=Math.floor(sl/k);return ok[i]?`${t.name}: jeder spielt ${q}-mal.`:`${t.name}: ${sl%k} von ${k} spielen ${q+1}-mal, die anderen ${q}-mal.`}).join(' ');
- $('even').hidden=ok[0]&&ok[1];
- const mt=act().filter(g=>g.m&&g.m!=='Nichts');$('mat').hidden=!mt.length;$('matl').innerHTML=mt.map(g=>`<li><b>${esc(g.name)}:</b> ${esc(g.m)}</li>`).join('');
+function info(){const c=act().length,n=plan(),pa=partial(),must=act().filter(g=>g.fix).length,{sl,ok}=gaps();
+ $('gcount').textContent=pa?`${c} Spiele angehakt. Beim Start werden ${n} davon ausgelost${must?`, ${must===1?'1 ist':must+' sind'} fest dabei`:''}.`:`${c} von ${S.games.length} angehakt. Nur angehakte Spiele kommen dran.`;
+ $('party').hidden=!!S.show;$('partc').checked=!!S.part;$('party').querySelector('.st').hidden=!S.part;$('pnum').textContent=S.part?`${n} von ${c}`:'';
+ $('fair').textContent=pa?'Nach dem Auslosen passt die App die Spieler pro Spiel so an, dass alle möglichst gleich oft drankommen.':S.teams.map((t,i)=>{const k=t.players.length;if(!k)return `${t.name}: noch keine Spieler.`;const q=Math.floor(sl/k);return ok[i]?`${t.name}: jeder spielt ${q}-mal.`:`${t.name}: ${sl%k} von ${k} spielen ${q+1}-mal, die anderen ${q}-mal.`}).join(' ');
+ $('even').hidden=pa||ok[0]&&ok[1];
+ const mt=act().filter(g=>g.m&&g.m!=='Nichts');$('mat').hidden=!mt.length;$('math').textContent=pa?'Material für alle angehakten Spiele':'Material für heute';$('matl').innerHTML=mt.map(g=>`<li><b>${esc(g.name)}:</b> ${esc(g.m)}</li>`).join('');
  $('modes').innerHTML=MODES.map(([k,t,d])=>{const v=[...Array(n)].map((_,i)=>base(i,n,k)),m=Math.max(1,...v);return `<label class="mo"><b><input type="radio" name="mode" id="mo-${k}" value="${k}" ${S.mode===k?'checked':''}>${t}</b><span>${d}</span><div class="bars">${v.map(x=>`<i style="height:${x/m*100}%">${n<17?x:''}</i>`).join('')}</div></label>`}).join('');
- const full=S.teams.every(t=>t.players.length),good=n>0&&full&&(!S.show||n===SHOW);$('fit').hidden=!S.show||n===SHOW;$('start').disabled=!good;
- $('gotxt').textContent=good?`${n} Spiele, ${S.teams[0].players.length} gegen ${S.teams[1].players.length}`:S.show&&full?`Die Show braucht ${SHOW} Spiele, angehakt sind ${n}.`:'Es fehlen noch Spieler oder Spiele.'}
+ const full=S.teams.every(t=>t.players.length),good=n>0&&full&&(!S.show||c>=SHOW)&&must<=n;$('fit').hidden=!S.show||c>=SHOW;$('start').disabled=!good;
+ $('gotxt').textContent=good?`${pa?`${n} aus ${c}`:n} Spiele${pa?'n':''}, ${S.teams[0].players.length} gegen ${S.teams[1].players.length}`:full&&must>n?`${must} Spiele haben einen Stern, gespielt ${n===1?'wird':'werden'} nur ${n}.`:S.show&&full?`Die Show braucht ${SHOW} Spiele, angehakt sind ${c}.`:'Es fehlen noch Spieler oder Spiele.'}
 $('setup').addEventListener('input',e=>{const x=e.target,g=S.games.find(g=>g.id===x.closest('.gr')?.dataset.g);
  if(x.dataset.p){S.teams[x.dataset.t].players.find(p=>p.id===x.dataset.p).name=x.value;S.sample=false}
  else if(x.dataset.t)S.teams[x.dataset.t].name=x.value;
@@ -486,9 +494,10 @@ $('setup').addEventListener('input',e=>{const x=e.target,g=S.games.find(g=>g.id=
  else if(x.id==='joker')S.joker=x.checked;
  else if(x.id==='packc'){S.pack=x.checked;samples()}
  else if(x.id==='fun'){S.fun=x.checked;samples(true)}
+ else if(x.id==='partc')S.part=x.checked?Math.max(1,Math.min(11,act().length)):0;
  else if(x.id==='early')S.early=x.checked;
  else if(x.name==='kind'){kind(x.value==='show');save();setup();return $(x.id).focus()}
- else if(g){g.on=x.checked;x.closest('.gr').classList.toggle('off',!g.on)}
+ else if(g){g.on=x.checked;if(!g.on&&g.fix){g.fix=false;x.closest('.gr').querySelector('.fx').setAttribute('aria-pressed','false')}x.closest('.gr').classList.toggle('off',!g.on)}
  save();note();x.name==='mode'?0:info()});
 $('setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=S.games.find(g=>g.id===b.closest('.gr')?.dataset.g);let f;
  if(b.dataset.addp){const p=P('');S.teams[b.dataset.addp].players.push(p);S.sample=false;f='p-'+p.id}
@@ -500,6 +509,9 @@ $('setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(b.id==='even')return even();
  else if(b.id==='ideas')return openIdeas();
  else if(b.id==='stock')return openPool();
+ else if(b.id==='allon'||b.id==='alloff')S.games.forEach(x=>{x.on=b.id==='allon'&&!!x.name.trim();if(!x.on)x.fix=false});
+ else if('fix' in b.dataset){const c=S.games.filter(x=>x.on&&x.fix).length;if(!g.fix&&c>=plan()&&partial())return ask('Mehr geht nicht',`Es werden nur ${plan()} Spiele gespielt, und so viele haben schon einen Stern.`,'Alles klar',()=>{},true);g.fix=!g.fix;if(g.fix)g.on=true;f='';save();setup();document.querySelector(`[data-g="${g.id}"] .fx`).focus();return}
+ else if(b.id==='pless'||b.id==='pmore'){S.part=Math.max(1,Math.min(Math.max(1,act().length),(S.part||1)+(b.id==='pmore'?1:-1)));save();info();return}
  else if(b.id==='stest'){if(mute)setMute(false);sound();setTimeout(()=>{cluck();setTimeout(fan,250)},80);setTimeout(()=>$('stxt').textContent=ac?.state==='running'?'Der Ton läuft. Hörst du nichts, stell am Gerät lauter und prüfe, ob ein Kopfhörer oder Lautsprecher verbunden ist.':'Der Browser hat den Ton nicht freigegeben. Tippe noch einmal.',500);return}
  else if(b.id==='fit')fit();
  else if(b.dataset.show)return preview(b.dataset.show);
@@ -509,13 +521,21 @@ $('setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 // Große Show: immer 15 Spiele, 1 bis 15 Punkte, Ende sobald ein Team uneinholbar ist
 const SHOW=15;
 function fit(){const on=act(),n=on.length;
- if(n>SHOW)shuf(on).slice(SHOW).forEach(g=>g.on=false);
- else{const has=S.games.filter(g=>g.on).map(g=>g.name);shuf(stock().filter(g=>!has.includes(g.name))).slice(0,SHOW-n).forEach(p=>{const h=S.games.find(g=>g.name===p.name);if(h)h.on=true;else S.games.push({...p,id:uid(),on:true})});S.games.sort((x,y)=>y.on-x.on)}
+ if(n<SHOW){const has=S.games.filter(g=>g.on).map(g=>g.name);shuf(stock().filter(g=>!has.includes(g.name))).slice(0,SHOW-n).forEach(p=>{const h=S.games.find(g=>g.name===p.name);if(h)h.on=true;else S.games.push({...p,id:uid(),on:true})});S.games.sort((x,y)=>y.on-x.on)}
  even(true)}
 function kind(show){if(!!S.show===show)return;prop=[];
  if(show){S.free={mode:S.mode,joker:S.joker,early:!!S.early,g:S.games.map(g=>[g.id,g.on,g.n])};Object.assign(S,{show:true,mode:'up',joker:false,early:true});fit()}
- else{const f=S.free;S.show=false;if(f){Object.assign(S,{mode:f.mode,joker:f.joker,early:f.early});const m=new Map(f.g.map(x=>[x[0],x]));S.games=S.games.filter(g=>m.has(g.id)||!(g.k||g.own));S.games.forEach(g=>{const x=m.get(g.id);if(x){g.on=x[1];g.n=x[2]}});const o=f.g.map(x=>x[0]);S.games.sort((x,y)=>(o.indexOf(x.id)+1||1e3)-(o.indexOf(y.id)+1||1e3));S.free=null}}}
-function even(quiet){const [a,b]=S.teams.map(t=>t.players.length);if(!a||!b)return;const gs=act(),lim=Math.min(a,b),cap=g=>Math.min(g.max,lim),lo=gs.length,hi=gs.reduce((s,g)=>s+cap(g),0);
+ else{const f=S.free;S.show=false;if(f){Object.assign(S,{mode:f.mode,joker:f.joker,early:f.early});const m=new Map(f.g.map(x=>[x[0],x]));S.games=S.games.filter(g=>m.has(g.id)||g.fix||!(g.k||g.own));S.games.forEach(g=>{const x=m.get(g.id);if(x){g.on=x[1];g.n=x[2]}});const o=f.g.map(x=>x[0]);S.games.sort((x,y)=>(o.indexOf(x.id)+1||1e3)-(o.indexOf(y.id)+1||1e3));S.free=null}}}
+// Einsätze ausgleichen: liefert Kennung -> Spieler pro Team, oder null, wenn es nicht aufgehen kann
+function balance(l){const[a,b]=S.teams.map(t=>t.players.length),lim=Math.min(a,b);if(!lim)return null;const gs=l.map(g=>({id:g.id,n:Math.min(g.n,lim),max:Math.min(Math.max(g.max,g.n),lim)}));
+ let sl=gs.reduce((x,g)=>x+g.n,0),best=null;const hi=gs.reduce((x,g)=>x+g.max,0);
+ for(let T=gs.length;T<=hi;T++)if(T%a===0&&T%b===0&&(best===null||Math.abs(T-sl)<=Math.abs(best-sl)))best=T;
+ if(best===null)return null;
+ while(sl<best){shuf(gs.filter(g=>g.n<g.max)).sort((x,y)=>x.n-y.n)[0].n++;sl++}
+ while(sl>best){shuf(gs.filter(g=>g.n>1)).sort((x,y)=>y.n-x.n)[0].n--;sl--}
+ return Object.fromEntries(gs.map(g=>[g.id,g.n]))}
+function drawSel(){const c=act(),n=plan(),must=c.filter(g=>g.fix),l=[...must,...shuf(c.filter(g=>!g.fix))].slice(0,n),e=S.show||c.length>n?balance(l):null;return Object.fromEntries(l.map(g=>[g.id,e?e[g.id]:g.n]))}
+function even(quiet){if(quiet&&partial())return;const [a,b]=S.teams.map(t=>t.players.length);if(!a||!b)return;const gs=act(),lim=Math.min(a,b),cap=g=>Math.min(g.max,lim),lo=gs.length,hi=gs.reduce((s,g)=>s+cap(g),0);
  gs.forEach(g=>g.n=Math.min(g.n,lim));let sl=gs.reduce((s,g)=>s+g.n,0),best=null;
  for(let T=lo;T<=Math.max(hi,sl);T++)if(T%a===0&&T%b===0&&(best===null||Math.abs(T-sl)<=Math.abs(best-sl)))best=T;
  if(best===null&&quiet)return;
@@ -523,7 +543,7 @@ function even(quiet){const [a,b]=S.teams.map(t=>t.players.length);if(!a||!b)retu
  while(sl<best){const g=shuf(gs.filter(g=>g.n<cap(g))).sort((x,y)=>x.n-y.n)[0];if(!g)break;g.n++;sl++}
  while(sl>best){const g=shuf(gs.filter(g=>g.n>1)).sort((x,y)=>y.n-x.n)[0];if(!g)break;g.n--;sl--}
  if(!quiet){save();setup()}}
-function begin(){if(S.show&&!gaps().ok.every(Boolean))even(true);const old=S;S={...S,phase:'ready',pause:null,rounds:[],cur:null,jk:null,start:rnd(2),thSeed:newSk()};
+function begin(){const sel=drawSel(),old=S;S={...S,sel,phase:'ready',pause:null,rounds:[],cur:null,jk:null,start:rnd(2),thSeed:newSk()};
  S.teams.forEach((t,i)=>{t.name=t.name.trim()||'Team '+(i+1);t.players.forEach((p,k)=>p.name=p.name.trim()||'Spieler '+(k+1))});save();boing();show(old)}
 function ask(h,p,y,fn,solo){$('dh').textContent=h;$('dp').textContent=p;$('dy').textContent=y;$('dn').hidden=!!solo;$('dy').onclick=()=>{$('dlg').close();fn()};$('dlg').showModal()}
 $('dn').onclick=()=>$('dlg').close();
@@ -537,7 +557,7 @@ function fill(n){while(prop.length<n){const g=fresh1();if(!g)break;prop.push(g)}
 const kindOf=g=>(g.own?'Eigenes Spiel':'')+(g.own&&KIND[g.k]?', ':'')+(KIND[g.k]||'')+(g.the50?', wie bei „The 50“':'');
 const idea=(g,i)=>`<div class="id">${icon(g.name,g.k)}<div style="display:block"><b>${esc(g.name)}</b> <small>${kindOf(g)}, ${g.n} pro Team</small><p>${esc(g.rule)}</p>${g.m?`<small>Material: ${esc(g.m)}</small>`:''}</div><button type="button" data-i="skip" data-k="${i}" aria-label="${esc(g.name)} überspringen">Überspringen</button></div>`;
 function drawIdeas(){$('in').textContent=prop.length+(prop.length===1?' Spiel':' Spiele');$('il').innerHTML=prop.map(idea).join('')||'<p style="padding:20px 0">Im Spielevorrat ist gerade kein passendes Spiel angehakt.</p>'}
-function openIdeas(){if(S.show&&prop.length!==SHOW)prop=[];if(!prop.length)fill(S.show?SHOW:Math.max(1,Math.min(30,act().length||11)));document.querySelectorAll('[data-i=less],[data-i=more],[data-i=add]').forEach(b=>b.hidden=!!S.show);drawIdeas();$('idlg').showModal()}
+function openIdeas(){if(!prop.length)fill(S.show?SHOW:Math.max(1,Math.min(30,act().length||11)));drawIdeas();$('idlg').showModal()}
 function pop(e,d=0){if(!calm.matches)an(e,[{transform:'rotateX(90deg)',opacity:0},{transform:'none',opacity:1}],{duration:280,delay:d})}
 $('idlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.i;
  if(a==='close')return $('idlg').close();
@@ -548,7 +568,7 @@ $('idlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(a==='less'&&prop.length>1){prop.pop();drawIdeas()}
  if(a==='more'&&prop.length<30){fill(prop.length+1);drawIdeas();$('il').scrollTop=1e6}
  if(a==='only'||a==='add'){const nm=prop.map(g=>g.name);
-  if(a==='only'){S.games=S.games.filter(g=>!(g.k||g.own)||nm.includes(g.name));S.games.forEach(g=>g.on=false)}
+  if(a==='only'){S.games=S.games.filter(g=>g.fix||!(g.k||g.own)||nm.includes(g.name));S.games.forEach(g=>g.on=!!g.fix)}
   prop.forEach(p=>{const h=S.games.find(g=>g.name===p.name);if(h)h.on=true;else S.games.push({...p,id:uid(),on:true})});
   if(a==='only')S.games.sort((x,y)=>y.on-x.on);prop=[];if(S.show)even(true);save();setup();$('idlg').close();fan();$('ideas').scrollIntoView({block:'start'})}});
 
@@ -844,7 +864,7 @@ async torte(t){const c=cast('Vorsicht, Torte!'),{W}=c,w=W*.75;await wait(700,t);
 /* ---------- Vorschau einer Animation ---------- */
 let demo=null;
 async function preview(id){if(demo)return;if($('start').disabled)return ask('Noch nicht möglich','Für die Vorschau braucht jedes Team mindestens einen Spieler, und ein Spiel muss angehakt sein.','Alles klar',()=>{},true);
- const y=scrollY,isG=id in GA;demo=S;const d=S=JSON.parse(JSON.stringify(S));Object.assign(S,{thSeed:newSk(),pause:null,rounds:[],jk:null,phase:isG?'game':'play'});
+ const y=scrollY,isG=id in GA;demo=S;const d=S=JSON.parse(JSON.stringify(S));Object.assign(S,{sel:null,thSeed:newSk(),pause:null,rounds:[],jk:null,phase:isG?'game':'play'});
  const g=some(id==='rad'?pool().slice(0,24):pool());S.cur={g:g.id,an:id,ap:id,p:null,sk:newSk()};
  if(!isG){const n=id==='falle'?Math.max(1,Math.min(per(g),most()-1)):per(g);S.cur.p=[pick(0,n),pick(1,n)]}
  $('setup').hidden=true;$('stage').hidden=false;tok++;fast=false;board();await play(isG?aniGame:aniPlayers);
